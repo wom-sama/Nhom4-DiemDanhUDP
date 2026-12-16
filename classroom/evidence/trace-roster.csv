@@ -1,3 +1,3 @@
 sid,student,recorded_at,decision,reason
-LTM04,SV01,08:00:05.000,SUPPORTED,"Device and network"
-LTM04,SV02,08:00:09.000,ABSENT,"Teacher checked the visitor in this synthetic case"
+DAY,StudentA,08:00:05.000,ACCEPTED,""
+DAY,StudentB,08:00:09.000,DIRECT,"Instructor confirmed attendance in person"

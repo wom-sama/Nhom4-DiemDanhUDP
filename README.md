@@ -1,49 +1,44 @@
-# Điểm danh qua UDP · Nhóm 4
+# Điểm danh qua UDP bằng Java
 
-Một sinh viên quét QR, điện thoại gửi gói, server đã ghi giờ nhưng phản hồi biến mất. Khi bấm lại, có mất giờ cũ không? Dự án Java này cho chạy chính tình huống ấy, sau đó thử một điện thoại ở phòng bên vẫn bắt được Wi‑Fi của lớp.
+Điện thoại đã gửi yêu cầu nhưng chưa thấy phản hồi. Có nên gửi lại? Server có ghi hai lần không? Nếu người ở xa nhận được mã còn hạn thì chữ ký trên điện thoại chứng minh được gì?
 
-**[Mở đúng hàm khi bảo vệ](docs/Bao-ve-code.md)** · [Mã Java](src/main/java/ltm) · [Ca kiểm thử](src/test/java/ltm) · [Cách đọc kết quả](classroom/README.md)
+Dự án cho phép chạy thử các câu hỏi đó trên **Java 21 trở lên**. HTTPS cấp quyền và tra sổ. UDP chuyển một yêu cầu điểm danh và nhận phản hồi. Server chỉ xác nhận đã ghi sau khi H2 lưu thành công. Mọi ca chạy chính dùng tài khoản thử, **không cần quản trị Wi-Fi, tài khoản trường, GPS hay thiết bị đặt trong phòng**.
 
-## Chạy trên Windows
+**[Đọc code khi thuyết trình](docs/Bao-ve-code.md)** · [Chạy từng phép thử](classroom/README.md) · [Các kết quả đã kiểm](classroom/evidence/online) · [Thư viện và giấy phép](NOTICE.md)
 
-Cần JDK 21 trở lên, có cả `java` và `javac`. Mở PowerShell ở thư mục gốc của dự án. Hai thư viện H2 và ZXing đã kèm [nguồn gốc và mã kiểm tra](NOTICE.md).
+## Chạy ngay trên Windows
+
+Từ thư mục gốc, mở PowerShell và chạy một lệnh. Cần có `java` và `javac` trong PATH hoặc JAVA_HOME.
 
 ```powershell
 .\Chay-demo.cmd
-.\Chay-demo.cmd wifi
 ```
 
-- **Demo gói tin** chạy LTM04 và LTM05. Tìm hai gói cùng mã băm rút gọn, so giờ trước và sau khi mất ACK. ACK là phản hồi của ứng dụng cho biết kết quả ghi nhận.
-- **Demo Wi‑Fi** chạy sáu lớp giả lập, mỗi lớp 100 sinh viên. Xem `OUTSIDE` để tìm đúng một trường hợp cần đối chiếu và `OUTAGE` để thấy sổ chưa thể chốt. `BOTH_WRONG` cố ý giữ một ca lọt để nhóm trình bày giới hạn.
+Đọc hai tình huống trong cùng buổi học. Đồng hồ ví dụ giúp lặp lại phép thử. Socket, TLS, mã hóa và H2 chạy thật trên loopback.
 
-Hai lệnh khởi động client, server Java và H2 trên loopback rồi kết thúc. Chạy bằng dòng lệnh có thể thêm `--no-pause`. Kết quả mới nằm trong `build/run/classroom/`. Không cần tài khoản trường, máy ảo, mạng trường hoặc tệp `.env`.
+* **A mất ACK.** Server đã ghi lúc 08:00:05. Client gửi lại đúng gói. Server trả giờ cũ. A ký xác nhận. Giảng viên duyệt lượt đã ký.
+* **B mất CHECKIN.** Lần gửi tiếp theo mới ghi lúc 08:00:09. Chữ ký sai khóa bị từ chối. B phản ánh. Giảng viên kiểm tra tại lớp và xác nhận trực tiếp trong kịch bản. Giờ cũ vẫn còn.
 
-## Đi theo một lượt điểm danh
+[Đọc 31 sự kiện](classroom/evidence/trace.csv) và [hai dòng kết quả](classroom/evidence/trace-roster.csv). Hai cột thời gian mang ý nghĩa khác nhau. `elapsed_us` đo thời gian chạy thật. `recorded_local` dùng giờ của ca thử.
 
-1. [Giảng viên hiển thị mã buổi](src/main/java/ltm/Admission.java). QR hoặc mã bốn số xác định đợt đang mở. [Java cấp check-in ticket](src/main/java/ltm/Book.java#L525) qua HTTPS cho đúng người và buổi.
-2. [Client](src/main/java/ltm/Client.java#L107) gửi [CHECKIN 62 byte](src/main/java/ltm/Wire.java#L33). [Server](src/main/java/ltm/Host.java#L122) nhận qua UDP, [ghi H2 rồi mới tạo ACK](src/main/java/ltm/Book.java#L775). Gửi lặp trả lại giờ gốc.
-3. [Xác minh lượt](src/main/java/ltm/Classroom.java#L124) bằng chữ ký trên máy và dữ liệu Wi‑Fi mô phỏng. [WifiZone](src/main/java/ltm/WifiZone.java#L33) kiểm vùng sai số so với mặt bằng. [Sổ](src/main/java/ltm/Book.java#L655) tách dòng có mâu thuẫn khỏi dòng đang đợi dữ liệu.
+## Tìm đúng buổi và đúng người
 
-**Giới hạn.** Có biên nhận và đủ tín hiệu là hai kết quả riêng. Chữ ký xác thực nguồn, không đảm bảo phép đo đúng hoặc người cầm máy là chủ tài khoản. Chưa có khảo sát sóng thật tại trường. Nếu cả nguồn ngừng hoạt động, hệ thống hoãn chốt. Đây là backend và bộ thử, giao diện toàn ứng dụng thuộc phần thiết kế.
+Giảng viên mở buổi theo lịch và danh sách được cấp. Sinh viên đăng nhập, quét QR hoặc nhập **một mã 6 chữ số**. Server tự tìm buổi, kiểm quyền và trả thông tin lớp cùng check-in ticket dùng ngắn hạn. App dùng ID từ phản hồi cho các bước sau. Khi tra lịch sử, người học vẫn có thể lọc theo học kỳ.
 
-## Cấu hình và kiểm thử
+Khi đổi Wi-Fi, chuyển sang dữ liệu di động hoặc chia sẻ hotspot, server tiếp tục dựa vào tài khoản, khóa và bản ghi. Hai người có thể dùng chung địa chỉ IP. Một người có thể đổi địa chỉ trong khi gửi lại. [Thử trên socket](src/test/java/ltm/RoutesTest.java) và [kết quả trên Android Emulator](classroom/evidence/online/android.txt) minh họa hai góc nhìn khác nhau.
 
-```powershell
-# Chạy các bộ kiểm thử độc lập trên máy, không bao gồm Android và tải lớn.
-.\classroom\Run-Classroom.ps1 all
+**Giới hạn về điểm danh hộ.** Một người ở xa có đúng mã và tự ký bằng máy của mình vẫn có thể tạo ra cùng dữ liệu với người trong lớp. Trong [tám tình huống cũ](classroom/evidence/online/online-replay.csv), bốn ca không ký được còn chờ. Bốn ca chuyển mã có thể được duyệt nhầm nếu giảng viên chấp nhận mọi lượt đã ký. Đây là các đầu vào dựng để thử logic. Không suy ra tỷ lệ gian lận trong lớp thật.
 
-# Tùy chọn cho chế độ load. Chỉ tạo một lần, không ghi đè cấu hình riêng.
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-.\classroom\Run-Classroom.ps1 load -People 100 -Nodes 1 -Network RETRY80
-```
+## Mở đúng thư mục
 
-[.env.example](.env.example) chứa ba giá trị thử tải. Thứ tự ưu tiên từ cao xuống thấp là tham số dòng lệnh, biến môi trường của tiến trình, `.env` rồi mặc định. [.gitignore](.gitignore) loại `.env`, dữ liệu H2, khóa, tệp build và log. Các khóa thử được tạo khi chạy. Không điền mật khẩu thật vào cấu hình này.
+- [src/main/java/ltm](src/main/java/ltm) chứa server, client và logic xử lý. Đọc `Client`, `Host`, `Wire` và `Book` trước.
+- [src/test/java/ltm](src/test/java/ltm) chứa các chương trình thử, kể cả máy phát tải. [classroom/mobile](classroom/mobile) là APK thử khóa thiết bị.
+- [classroom](classroom) chứa lệnh chạy và kết quả. Luồng hiện hành là `ONLINE`. Các phép định vị Wi-Fi cũ phục vụ đối chứng riêng.
 
-## Bản đồ thư mục
+Có thể dùng [.env.example](.env.example) khi thử tải. Không cần tạo `.env` để chạy demo. [.gitignore](.gitignore) loại dữ liệu cục bộ, khóa, cơ sở dữ liệu, file build và gói cài đặt. Lệnh chạy ghi kết quả mới vào `build/run/classroom`.
 
-- [src/main/java/ltm](src/main/java/ltm) chứa giao thức, xác thực, API, client và sổ điểm danh.
-- [src/test](src/test) chứa điểm vào demo, kiểm thử, dữ liệu tổng hợp. Có thể biên dịch mã chính riêng.
-- [classroom](classroom) chứa lệnh chạy, thử Android riêng và bảng kết quả gọn.
-- [docs](docs) chứa hướng dẫn đọc code theo câu hỏi. [lib](lib) chứa hai thư viện để chạy ngoại tuyến.
+## Phạm vi đã chạy
 
-[Bản lưu thí nghiệm cũ](https://github.com/wom-sama/Nhom4-DiemDanhUDP/tree/edb130bc025a58b3a760deb2c8184639fe2b1729) giữ nhật ký và các phương án lịch sử. Để chỉ lấy phiên bản hiện tại, dùng `git clone --depth 1 https://github.com/wom-sama/Nhom4-DiemDanhUDP.git`.
+Đã thử trên máy tính và một Android Emulator API 30. Dữ liệu QR vào APK được cấp sẵn. Việc đọc ảnh QR dùng ZXing trong Java. Chưa kiểm camera, SIM, hotspot vật lý, hạ tầng HUTECH hay thời gian thao tác của giảng viên thật. Web giảng viên là thiết kế. Trong demo, một client Java đóng vai giảng viên. Server chỉ lắng nghe loopback và tạo chứng thư thử. Muốn dùng qua mạng di động cần endpoint có thể truy cập từ ngoài, chứng thư hợp lệ, dịch vụ định danh tin cậy và thử chính sách mở cổng UDP của nơi triển khai.
+
+Tài liệu nền gồm [UDP](https://www.rfc-editor.org/rfc/rfc768), [hướng dẫn ứng dụng UDP](https://www.rfc-editor.org/rfc/rfc8085.html), [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html), [Android Keystore](https://developer.android.com/privacy-and-security/keystore) và [chia sẻ mạng trên Android](https://source.android.com/docs/core/ota/modular-system/tethering).

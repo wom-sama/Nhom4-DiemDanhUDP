@@ -1,0 +1,6 @@
+input,first_frame,second_frame,third_frame,result
+camera,yes,yes,no,SIGNED
+single_photo,yes,no,no,NO_RECORD
+live_forward,yes,yes,no,SIGNED
+digit_pair,yes,yes,no,SIGNED
+missed_frame,yes,no,yes,NEXT_FRAME

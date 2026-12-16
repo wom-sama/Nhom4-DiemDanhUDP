@@ -1,0 +1,165 @@
+OK 01  one QR resolves the open lesson with no client-provided session ID
+OK 02  collision, leading zeros and quarantine
+OK 03  QR expires at exact boundary
+OK 04  previous digits do not enter new round
+OK 05  refreshing an old display cannot erase a different active code
+OK 06  no roster, no projection
+OK 07  reject unprovisioned names
+OK 08  students cannot open
+OK 09  opaque QR uses 128 bits and a six-digit alternative
+OK 10  role bound to user
+OK 11  not enrolled or removed before opening
+OK 12  cannot specify session
+OK 13  only one form of input
+OK 14  no client IP or room assertions
+OK 15  no legacy selection endpoint
+OK 16  no access to other records
+OK 17  no identity provider needed or accepted
+OK 18  invalid digits 0
+OK 19  invalid digits 1
+OK 20  invalid digits 2
+OK 21  per-account limit applies to QR too
+OK 22  another account still works, no check-in on preview
+OK 23  one live ticket per student and lesson under contention
+OK 24  old QR at rollover
+OK 25  old digits at rollover
+OK 26  limit clears and display rotates
+OK 27  closed even if code timer has time left
+OK 28  invalid roster rejected 27
+OK 29  invalid roster rejected 28
+OK 30  invalid roster rejected 29
+OK 31  invalid roster rejected 30
+OK 32  invalid roster rejected 31
+OK 33  invalid roster rejected 32
+OK 34  invalid roster rejected 33
+OK 35  invalid roster rejected 34
+OK 36  trusted exported identifiers only
+OK 37  two open courses still lead to SCAN
+OK 38  other course
+OK 39  no service for Wi-Fi
+OK 40  simultaneous signatures in different rooms
+OK 41  isolate this person in both rosters, keep the other signature
+OK 42  no implicit acceptance
+OK 43  a conflict blocks acceptance
+OK 44  inaccurate count
+OK 45  direct, accepted and absent remain separate
+OK 46  final cannot be rewritten
+OK 47  valid signature 1
+OK 48  valid signature 2
+OK 49  valid signature 4
+OK 50  valid signature 8
+OK 51  valid signature 10
+OK 52  in-room owner and remote owner given a live code are indistinguishable
+OK 53  a different key cannot confirm a loaned phone
+OK 54  role cannot issue a proof for an absent record
+OK 55  stale request
+OK 56  technical, no record and conflict buckets are distinct
+OK 57  students never finalize
+OK 58  no bulk default absence
+OK 59  no silent absence
+OK 60  retry proves existing receipt only
+OK 61  network outage creates no backdated check-in
+OK 62  only one retry window
+OK 63  old screen cannot alter the roster
+OK 64  appeal changes only its row
+OK 65  repeated appeal rejected
+OK 66  empty reason refused
+OK 67  tally before approval does not count digital rows as observed
+OK 68  teacher accepts three submissions explicitly, without claiming observation
+OK 69  manual decision has no fabricated time
+OK 70  cannot replay proof after successful confirm
+OK 71  trusted device retirement marks an unfinalized signature for review
+OK 72  exact 90 s limit
+OK 73  late signature requires individual review
+OK 74  only two exceptions
+OK 75  cannot re-enter after a trusted withdrawal
+OK 76  a retired pending nonce cannot confirm
+OK 77  retired grant cannot create a new receipt
+OK 78  receipt retained but excluded from approval
+OK 79  pending additions not visible before approval
+OK 80  only genuine addition is pending
+OK 81  teacher cannot overwrite withdrawn row
+OK 82  no unauthorized reopening
+OK 83  separate withdrawn students from attendance
+OK 84  source change cannot edit a final lesson
+PASS online 84
+
+OK 01  two people share one source address and port
+OK 02  two receipts under distinct identities
+OK 03  retransmission from another source IP and port preserves first time
+OK 04  QR and digits both resolved on server
+OK 05  other account cannot use HTTPS fallback on a captured CHECKIN
+OK 06  recover a lost confirm reply Alpha
+OK 07  wrong receipt not substituted Alpha
+OK 08  recover a lost confirm reply Beta
+OK 09  wrong receipt not substituted Beta
+OK 10  blocked UDP triggers authenticated lookup then one HTTPS delivery
+OK 11  recover a lost confirm reply Gamma
+OK 12  wrong receipt not substituted Gamma
+OK 13  new request at ticket expiry cannot backdate attendance
+OK 14  three digital, one missing, no presumed absences
+OK 15  both signed and no-record states survive a switch
+OK 16  no reachable endpoint means unknown, never absent or present
+PASS routes 16
+
+OK 01  first image is never sufficient
+OK 02  repeated image or second representation is not a second time step
+OK 03  sid path cannot skip moving display
+OK 04  stale screenshot refused
+OK 05  live relay and camera produce identical records
+OK 06  legitimate user who misses a frame must restart
+OK 07  one photo never yielded a check-in
+OK 08  three signatures and two missing, no automatic absence
+PASS frames 8
+
+OK 01  read full original data and selected wrong positives
+OK 02  report boundary, not identity, LAB36
+OK 03  missing confirmation prevents approval LAB39
+OK 04  report boundary, not identity, LAB39
+OK 05  report boundary, not identity, LAB78
+OK 06  missing confirmation prevents approval LAB81
+OK 07  report boundary, not identity, LAB81
+OK 08  report boundary, not identity, LAB120
+OK 09  missing confirmation prevents approval LAB123
+OK 10  report boundary, not identity, LAB123
+OK 11  report boundary, not identity, LAB162
+OK 12  missing confirmation prevents approval LAB165
+OK 13  report boundary, not identity, LAB165
+OK 14  all 794 entries, 4 unresolved loans, 4 false approvals if all signatures accepted
+OK 15  separate cases in a class of 100
+OK 16  all unresolved cases remain visible
+OK 17  separate cases in a class of 100
+OK 18  all unresolved cases remain visible
+OK 19  separate cases in a class of 100
+OK 20  all unresolved cases remain visible
+OK 21  separate cases in a class of 100
+OK 22  all unresolved cases remain visible
+OK 23  separate cases in a class of 100
+OK 24  defer an outage, no invented attendance
+OK 25  all unresolved cases remain visible
+OK 26  separate cases in a class of 100
+OK 27  defer an outage, no invented attendance
+OK 28  all unresolved cases remain visible
+PASS evidence 28
+
+OK 01  server clock bounds QR to 30 seconds
+OK 02  real QR payload encoded and decoded
+OK 03  ticket expires at 10 seconds
+OK 04  first ACK lost and original timestamp recovered by identical retransmission
+OK 05  registered key over HTTPS, no positioning service
+OK 06  lost first request means no earlier commit
+OK 07  different signing key
+OK 08  only B appears in exception list
+OK 09  cannot close on two receipts alone
+OK 10  student cannot make a teacher decision
+OK 11  preserve original times across two different attendance decisions
+OK 12  exactly two rows in class export
+OK 13  three missing ACKs reconcile via authenticated GET /me
+OK 14  no ACK on changed tag and no row
+OK 15  controlled UDP loss followed by explicit lookup
+OK 16  HTTPS transport for the same 62-byte message
+OK 17  HTTPS retries cannot change a receipt
+OK 18  expired QR rejected
+OK 19  old ticket outside duplicate grace
+OK 20  no duplicates after all retries
+PASS network 20

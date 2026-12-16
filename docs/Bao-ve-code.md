@@ -1,48 +1,51 @@
-# Bảo vệ phần Java trong một lượt điểm danh
+# Lần theo một yêu cầu điểm danh
 
-Bắt đầu bằng `.\Chay-demo.cmd`. Chọn một dòng CHECKIN, cho xem ACK bị bỏ, rồi so giờ sau khi nhận lại. Mục tiêu là chỉ ra **hàm nào quyết định dữ liệu được lưu và hàm nào quyết định có cần giảng viên xử lý**. Mỗi liên kết dưới đây mở đúng đoạn mã của bản đang đọc.
+Từ [nhật ký rút gọn](../classroom/evidence/trace.csv), chọn một thao tác. Tìm trong tệp bằng tên hàm. Các đường dẫn HTTP dưới đây lược bỏ tiền tố `/v2`. Khi có biến `{sid}`, giá trị này đến từ server.
 
-## 1. Chạy từ đâu? Tại sao có nhiều tệp?
+## 1. Ai quyết định buổi học và danh sách?
 
-[Chay-demo.cmd](../Chay-demo.cmd) gọi [Run-Classroom.ps1](../classroom/Run-Classroom.ps1). Script kiểm SHA-256 hai JAR và dữ liệu đối chứng, dùng `javac --release 21` biên dịch mã chính, sau đó biên dịch client thử nghiệm với mã chính trên classpath. `TraceTest.main` [mở hai buổi thử](../src/test/java/ltm/TraceTest.java#L223). `ZoneSocketTest.main` [chạy sáu tình huống Wi‑Fi](../src/test/java/ltm/ZoneSocketTest.java#L20).
+[LocalRoster.read](../src/main/java/ltm/LocalRoster.java) đọc tệp UTF-8 tin cậy có một cột `student`. Mỗi dòng là một tài khoản sinh viên đã cấp. Từ chối mã sai định dạng, danh sách trống, trùng, sai lớp hoặc trên 150 người. [RoutesTest](../src/test/java/ltm/RoutesTest.java) ghi và đọc một tệp tạm để minh họa. Không có HTTP API cho sinh viên tự thêm tên. Nếu chưa được cấp danh sách và phân công, giảng viên cần chuẩn bị dữ liệu trước khi mở.
 
-`src/main` chứa các lớp thực hiện nghiệp vụ. `src/test` chứa người dùng giả lập, đồng hồ có thể điều khiển và kết quả kỳ vọng. Cùng package `ltm` để thử các hàm package-private. Khi chạy demo, server thực sự mở socket loopback và đóng sau ca thử. Nhóm chưa triển khai dịch vụ công cộng hay ứng dụng điện thoại hoàn chỉnh.
+[Campus.call](../src/main/java/ltm/Campus.java) kiểm lịch, giảng viên phụ trách và thời gian. `POST /campus/{sid}/open` mở buổi. `GET /sessions/{sid}/project` lấy QR và mã số. Màn hình chiếu cần gọi lại khi mã hết hạn. Sinh viên mở trang chính chỉ thấy thao tác quét hoặc nhập mã.
 
-## 2. Người gửi có đúng tài khoản và đúng lớp không?
+[JoinCodes.project và resolve](../src/main/java/ltm/JoinCodes.java) quản lý hai giá trị cùng trỏ tới một buổi trong một tiến trình. QR chứa 16 byte ngẫu nhiên mã hóa Base64URL. Sáu chữ số phục vụ nhập tay, giữ cả số 0 ở đầu. Mã đổi theo cửa sổ 30 giây tính từ lúc mở. Màn hình tải giữa cửa sổ có ít thời gian hơn. Mã cũ ngừng dùng ngay tại hạn. Backend tạm tránh cấp lại các chữ số đó thêm 120 giây trong cùng tiến trình. Khởi động lại sẽ mất bộ nhớ tạm. Không có cơ chế đồng bộ mã toàn cụm.
 
-- [Auth.challenge](../src/main/java/ltm/Auth.java#L57) phát thử thách. [Federation.login](../src/main/java/ltm/Federation.java#L52) là đường đăng nhập qua đơn vị cấp danh tính mô phỏng. [Auth.require](../src/main/java/ltm/Auth.java#L122) tra phiên hiện hành.
-- [Host.route](../src/main/java/ltm/Host.java#L166) nhận yêu cầu. [Book.handle](../src/main/java/ltm/Book.java#L267) kiểm vai trò, chủ buổi, lớp và danh sách. Server suy ra danh tính từ phiên. Sinh viên không được xem danh sách ngoại lệ của lớp.
-- [Classroom.bind và rebind](../src/main/java/ltm/Classroom.java#L71) liên kết khóa đăng nhập, khóa ký từng lượt và định danh chứng thư mạng. Khi đổi máy, xem cả phần thu hồi và xử lý yêu cầu cũ. Khóa riêng ở phía thiết bị. Các lớp test tự tạo khóa để giả lập, còn [KeyActivity](../classroom/mobile/KeyActivity.java) là thử nghiệm Android riêng.
-- `access token` xác định phiên HTTPS. `check-in ticket` cấp bộ thông tin ngắn hạn cho một lượt, có mã ticket và hai khóa riêng theo chiều truyền. `nonce` của `/probe` buộc chữ ký gắn với lượt có giờ. Ba giá trị này có mục đích khác nhau.
+[Book.join và grant](../src/main/java/ltm/Book.java) nhận `POST /admit` gồm duy nhất `qr` hoặc `code`. Server kiểm mã, trạng thái, học phần, danh sách và tài khoản đã đăng nhập. Ba lần nhập sai trong 60 giây cho cùng tài khoản dẫn đến HTTP 429. Dùng IP làm khóa sẽ phạt nhầm người dùng chung hotspot. Mã đúng chỉ giúp tìm buổi. Server trả mã buổi, phòng, học phần, học kỳ, giờ theo lịch và thông tin xác thực cho lần gửi. Cấp ticket chưa tạo biên nhận.
 
-## 3. Từ mã lớp tới ACK, gói đi như thế nào?
+Cập nhật danh sách từ nguồn đã kiểm qua `Campus.refresh`. Khi đang mở, `Book.refreshMemberships` thu hồi quyền của người bị rút, giữ giờ và ghi WITHDRAWN. Thêm người mới cần giảng viên xem chênh lệch và duyệt đúng digest. Không làm rỗng sổ đang mở, không tự phục hồi dòng đã rút hay thay đổi sổ đã chốt.
 
-1. [Admission.project](../src/main/java/ltm/Admission.java#L14) tạo QR và mã dự phòng bốn chữ số cho một đợt tối đa 30 giây. [Admission.validate](../src/main/java/ltm/Admission.java#L31) giới hạn số lần sai mã theo sinh viên và buổi, lần lượt 3 và 15 trong cửa sổ 60 giây.
-2. [Book.admit](../src/main/java/ltm/Book.java#L525) kiểm mã qua HTTPS trước khi cấp thông tin cho lần gửi. [Host](../src/main/java/ltm/Host.java#L82) cấu hình TLS 1.3. Mẫu dùng HTTP/1.1 trên TCP. TCP ACK chỉ xác nhận byte đã nhận ở tầng vận chuyển.
-3. [Wire.seal và open](../src/main/java/ltm/Wire.java#L26) dùng AES-256-GCM. CHECKIN có 1 byte phiên bản, 1 loại, 16 mã ticket, 12 IV, 16 mã yêu cầu được mã hóa và 16 byte tag, tổng 62 byte. ACK của ứng dụng thêm 1 byte trạng thái và 8 byte thời gian thành 71. Kích thước này chưa gồm header mạng. IV của GCM khác nonce xác minh người dùng.
-4. [Host.listen](../src/main/java/ltm/Host.java#L122) nhận UDP. [Host.writeLoop](../src/main/java/ltm/Host.java#L145) chuyển nhóm tối đa 32 gói sang [Book.group](../src/main/java/ltm/Book.java#L775). [Book.transaction](../src/main/java/ltm/Book.java#L136) gọi commit trước khi tạo gói phản hồi. Khi lỗi, nhánh rollback không phát ACK thành công.
-5. [Book.record](../src/main/java/ltm/Book.java#L794) đọc giờ đã có trước khi thêm bản ghi. Cặp buổi và sinh viên là khóa chính. [Client.send](../src/main/java/ltm/Client.java#L107) giữ nguyên gói khi gửi lại, kiểm cả mã ticket và mã yêu cầu của ACK. [Client.recover](../src/main/java/ltm/Client.java#L147) tra `GET /me`, sau đó mới cân nhắc `POST /deliver` qua HTTPS với cùng dữ liệu. Mất ACK không đồng nghĩa với thiếu giờ. Nếu đã có giờ và mất riêng phản hồi của /confirm, [Client.reconcileUse](../src/main/java/ltm/Client.java#L189) tra /detail rồi khớp cả buổi và giờ. Không tự ghi lại khi chưa rõ kết quả.
+## 2. Access token khác check-in ticket ở đâu?
 
-**Câu hỏi thường gặp.** Dùng HTTPS từ đầu có được không? Được. UDP được chọn để nhóm xây dựng và đo cơ chế phản hồi, giới hạn chờ và gửi lại một thông điệp nhỏ. Khi mạng chặn UDP, HTTPS có thể hữu dụng hơn. Xem [số đo từng đường truyền](../classroom/evidence/transport) trước khi so sánh.
+[Auth.login](../src/main/java/ltm/Auth.java) kiểm mật khẩu qua PBKDF2-HMAC-SHA256 và chữ ký ECDSA của khóa đăng nhập trên nonce dùng một lần, còn hạn tối đa 60 giây. Access token là chuỗi bí mật cho các yêu cầu HTTPS, có hạn 15 phút trong lab. Đăng nhập mới vô hiệu phiên cũ. Quyền giảng viên và học phần thuộc dữ liệu server.
 
-## 4. Người phòng bên vẫn bắt được Wi‑Fi thì sao?
+Check-in ticket cấp qua HTTPS chỉ dùng cho một người trong một buổi, tối đa 10 giây và không qua hạn đóng. Nó mang Ticket ID, hai khóa đối xứng tách chiều gửi và nhận, cùng hạn dùng. Địa chỉ IP hay cổng nguồn có thể đổi mà không làm đổi danh tính. Ticket nằm trong RAM, gắn với phiên và Request ID đầu tiên hợp lệ. Không ghi khóa vào nhật ký.
 
-Chạy `.\Chay-demo.cmd wifi`. Trong [zone-sockets.csv](../classroom/evidence/zone-sockets.csv), so `OUTSIDE`, `BORDER`, `BOTH_WRONG`.
+## 3. Gói nào đi đâu?
 
-- [Classroom.prove](../src/main/java/ltm/Classroom.java#L124) kiểm chữ ký của máy, phiên, nonce và hạn. Khi lấy dữ liệu từ [SignedWifiClient](../src/main/java/ltm/SignedWifiClient.java#L14), server gửi định danh chứng thư và nonce. Hai chữ ký dùng hai khóa riêng. Một xác nhận liên kết AP, một ràng buộc vùng đo với đúng liên kết, máy và lượt. Client sinh viên không khai tọa độ.
-- [WifiZone.read](../src/main/java/ltm/WifiZone.java#L33) kiểm tầng, ba AP mốc khác nhau đã cấu hình, bán kính dương, nguồn ký và thời gian. Hai quan sát từ lúc ghi giờ và mới tối đa 5 giây. [classify](../src/main/java/ltm/WifiZone.java#L50) so **cả hình tròn sai số** với hình chữ nhật phòng. Bên trong hoàn toàn mới đủ điều kiện. Chạm hoặc cắt biên thì chờ. Nếu khoảng cách từ tâm đến điểm gần nhất của phòng lớn hơn bán kính, vùng ở hẳn ngoài.
-- Phòng rộng 12 m, dài 10 m. Tại y = 5 m và bán kính 1 m, x = 6 m qua, x = 11 m chạm tường, x = 14,5 m nằm ngoài. Diện tích phủ AP đơn lẻ có thể bao trùm cả ba điểm.
-- [Book.resolveLocation](../src/main/java/ltm/Book.java#L655) kiểm lại hạn ngay lúc ghi. Vùng ở hẳn ngoài chuyển `PENDING`. Nếu AP đã được xác thực nhưng chỉ đến một phòng khác, [Book.outside](../src/main/java/ltm/Book.java#L643) lưu mâu thuẫn, lần khớp sau không tự xóa được. Xác minh trễ hơn 90 giây cũng cần đối chiếu.
-- [GET /exceptions](../src/main/java/ltm/Book.java#L285) trả `ids` cho các dòng cản chốt, `reviewIds` cho những ca cần xét riêng, `waitingCount` cho dòng có giờ thiếu dữ liệu và `missingCount` cho dòng thiếu giờ chưa được xử lý. [Mở lại xác nhận](../src/main/java/ltm/Book.java#L411) một lần trong 120 giây đầu của REVIEW, cho tối đa 60 giây. [Điều kiện](../src/main/java/ltm/Book.java#L626) yêu cầu đã có giờ và còn UNCHECKED. [Chốt sổ](../src/main/java/ltm/Book.java#L494) kiểm quyền, phiên bản và các dòng còn treo.
+[Client.post, send, recover](../src/main/java/ltm/Client.java) gọi HTTP/1.1 qua TLS 1.3 trên TCP. TLS kiểm chứng thư server và bảo vệ kênh. Gói UDP gửi riêng tới cổng do server mở. TLS của đường HTTPS không bao bọc datagram này.
 
-**Điểm cần nói thẳng.** Hai khóa có thể cùng xác nhận thông tin sai. Ba mã AP là khai báo của nguồn mô phỏng, Java không tự đo sóng hay tính khoảng cách từ cường độ tín hiệu. Sinh trắc trên máy có thể nhận một người đã được lưu từ trước. Không có số liệu khẳng định độ chính xác thực địa hoặc mức giảm thời gian của giảng viên.
+[Wire.seal và open](../src/main/java/ltm/Wire.java) dùng AES-256-GCM. CHECKIN dài 62 byte gồm 1 phiên bản, 1 loại, 16 Ticket ID, 12 IV, 16 Request ID đã mã hóa và 16 tag. ACK dài 71 byte, có thêm 1 trạng thái và 8 giờ server. Header UDP thêm 8 byte ngoài payload. Khi gửi lại, client giữ nguyên ciphertext. Khi mã hóa bản tin mới phải dùng IV mới cho khóa đó.
 
-## 5. Bao nhiêu việc chạy song song? Quá tải xử lý ra sao?
+[Host](../src/main/java/ltm/Host.java) nhận datagram trên một luồng và đưa vào hàng đợi giới hạn 4.096 gói. Luồng ghi lấy tối đa 32 gói đã sẵn sàng. [Book.group, authenticate và record](../src/main/java/ltm/Book.java) kiểm khóa, hạn, phiên và Request ID rồi ghi H2. Khóa chính ghép buổi với sinh viên ngăn ghi trùng. COMMIT xác nhận ghi bền vững theo cấu hình H2. Lỗi ghi làm hủy lô và không trả ACK thành công. `ALREADY_RECORDED` giữ giờ ban đầu. ACK của TCP chỉ báo tình trạng nhận byte, còn ACK của ứng dụng mang kết quả xử lý. Chỉ hai trạng thái RECORDED và ALREADY_RECORDED khẳng định có biên nhận.
 
-[LoadTest](../src/test/java/ltm/LoadTest.java) dùng virtual thread cho từng client đã đăng nhập, đồng loạt nhả chốt, tối đa 64 yêu cầu HTTPS đồng thời trên bộ phát. Mỗi Host có một sổ, hàng chờ UDP hữu hạn. Ghi một sổ theo thứ tự, các sổ khác có thể làm song song. [Tra cứu Wi‑Fi](../src/main/java/ltm/Classroom.java#L99) chạy ngoài khóa sổ với 8 suất mỗi Host và thời gian đợi tối đa 800 ms. Khi trở lại phải kiểm phiên và hạn lần nữa.
+Client thử tối đa ba lần, chờ 1, 2 rồi 4 giây cộng ngẫu nhiên 0–100 ms nếu còn đủ hạn. Không có ACK hợp lệ thì tra `GET /sessions/{sid}/me`. Nếu chưa ghi, buổi còn mở và đủ thời gian, `POST /sessions/{sid}/deliver` chuyển chính gói cũ qua HTTPS. Server kiểm cùng ticket. Không có đường liên lạc thì hiển thị UNCERTAIN, tra lại khi có mạng. Thời gian trên điện thoại không được dùng để ghi bù.
 
-[Hẹn giờ](../src/main/java/ltm/Classroom.java#L39) giãn lúc xin nonce, không trì hoãn gửi CHECKIN. [ConfirmationRetry](../src/main/java/ltm/ConfirmationRetry.java#L9) cho gửi lại cùng bằng chứng khi nhận WAIT_NETWORK trong chế độ RETRY80, tối đa hai lần bổ sung còn đủ hạn. Đây là thử nghiệm client Java. Sau khi đóng, `/retry` lại là thao tác riêng do giảng viên mở, cần nonce mới. Đối chiếu [số đo](../classroom/evidence/zone-load.csv) có tính cả kết quả lỗi.
+## 4. Ai ký? Ai chốt?
 
-## 6. Nếu được hỏi cấu hình ở đâu?
+[Classroom.prove](../src/main/java/ltm/Classroom.java) nhận `/probe` sau khi có biên nhận. Nonce ngẫu nhiên có hạn tối đa 15 giây, ràng buộc phiên, người, buổi, giờ gốc và hạn. [KeyActivity](../classroom/mobile/KeyActivity.java) dùng khóa ký riêng trong Android Keystore kèm BiometricPrompt. Dữ liệu sinh trắc ở lại máy. `POST /confirm` gửi nonce và chữ ký. Server kiểm lại hạn và trạng thái bên trong phần đồng bộ sau khi kiểm chữ ký. Nếu mất phản hồi, gọi `GET /detail` và đối chiếu đúng giờ biên nhận.
 
-Mở [.env.example](../.env.example), [LoadConfig.ps1](../classroom/LoadConfig.ps1) và [.gitignore](../.gitignore). Chỉ đọc ba khóa cho chế độ load. Để kiểm tra mà không lộ giá trị, chạy `git check-ignore -v .env` và `git ls-files -- .env .env.example`. Kết quả lệnh thứ hai chỉ có `.env.example`. Tệp đã được Git theo dõi vẫn được theo dõi dù thêm quy tắc ignore, nên luôn kiểm danh sách trước khi push.
+[Book.confirmSigned](../src/main/java/ltm/Book.java) ghi SIGNED nếu đủ điều kiện. Chữ ký sau hơn 90 giây kể từ giờ nhận, hai cửa sổ điểm danh giao nhau tại hai phòng khác nhau, thay thiết bị theo quy trình tin cậy hoặc phản ánh có thể đưa một người vào PENDING. Hai phòng ở đây là **phòng theo lịch**, không có đo vị trí. Sổ đã FINAL được giữ nguyên. Những ngưỡng thời gian là lựa chọn của bản thử.
+
+[Book.review và approve](../src/main/java/ltm/Book.java) phân biệt ba nhóm trong REVIEW. Giảng viên có thể mở một khoảng ký bổ sung 60 giây trong 120 giây đầu sau đóng cho biên nhận đã ghi. Thiếu chữ ký do lỗi diện rộng thì chờ khôi phục. Không có giờ thì giữ NO_RECORD. Chỉ xử lý riêng người có phản ánh hoặc bằng chứng cần đối chiếu. Chưa đủ căn cứ thì hoãn chốt.
+
+- DIRECT khi giảng viên xác nhận trực tiếp và đã có biên nhận. MANUAL khi gặp trực tiếp nhưng chưa có giờ trên server.
+- PARTIAL khi giảng viên xác nhận có học một phần buổi. ABSENT hoặc EXCUSED khi có căn cứ vắng hoặc đã chấp thuận nghỉ. Mỗi quyết định cần lý do.
+- `POST /finalize` yêu cầu đúng người phụ trách, đúng buổi, phiên bản sổ hiện tại và số dòng đã ký được chấp nhận. Mọi dòng còn chờ đều chặn chốt. Chỉ giờ này SIGNED chuyển sang ACCEPTED. Trong thống kê, ACCEPTED tách riêng khỏi số người giảng viên trực tiếp xác nhận.
+
+## 5. Câu phản biện khó
+
+**Một người ở nhà nhận được QR rồi ký ngay, server biết bằng cách nào?** Nếu không có thông tin độc lập, server không phân biệt được. [EvidenceTest](../src/test/java/ltm/EvidenceTest.java) minh họa bốn lần duyệt nhầm trong tám tình huống cố ý dựng. [FrameTest](../src/test/java/ltm/FrameTest.java) thử hai hình liên tiếp. Chặn được một ảnh tĩnh nhưng vẫn lọt chuyển tiếp trực tiếp. Cả hai đường mạng dùng chung IP cũng không chứng minh hai sinh viên đang ở cùng phòng.
+
+**Có cần gọi cả lớp?** Không có lệnh bắt buộc kiểm lại toàn bộ khi một người gặp lỗi. Khi chứng cứ thiếu hàng loạt, giảng viên hoãn chốt. Không thể hứa luôn giải quyết được mọi người với ít thao tác trong một đợt mất mạng kéo dài.
+
+**Có chạy Internet thật chưa?** [Host](../src/main/java/ltm/Host.java) lắng nghe ở 127.0.0.1, APK thử qua 10.0.2.2. Dữ liệu mạng Android Emulator chỉ đại diện môi trường ảo. Cần dịch vụ HTTPS/UDP có thể truy cập, tài khoản và quy trình đổi máy tin cậy, chính sách quyền riêng tư, sao lưu và triển khai thử có phép trước khi sử dụng thật.

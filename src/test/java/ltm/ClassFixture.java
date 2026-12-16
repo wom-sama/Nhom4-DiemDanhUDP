@@ -17,8 +17,8 @@ final class ClassFixture implements AutoCloseable {
     final String secret=UUID.randomUUID().toString();
     final KeyPair issuer=key(),network=key(),locator=key();
     final Auth auth=new Auth(t);
-    final Book book=Book.classroom(dir.resolve("db"),secret,auth,t);
-    final Campus calendar=new Campus(auth,book,issuer.getPublic(),t);
+    final Book book;
+    final Campus calendar;
     final Map<String,Seen> associations=new ConcurrentHashMap<>();
     final Map<String,String> tokens=new HashMap<>();
     final Map<String,Phone> phones=new HashMap<>();
@@ -27,7 +27,7 @@ final class ClassFixture implements AutoCloseable {
         if(s==null)return null;
         return observe(challenge,s);
     };
-    final Classroom api=new Classroom(auth,book,calendar,t,network.getPublic(),locator.getPublic(),(id,ch)->source.read(id,ch));
+    final Classroom api;
     final Map<String,String> fixes=new ConcurrentHashMap<>();
     static WifiZone floorPlan(String floor){
         return new WifiZone(floor,0,0,1200,1000,Set.of("R1","R2","R3","R4"));
@@ -44,7 +44,20 @@ final class ClassFixture implements AutoCloseable {
     Classroom.Stamp observe(String challenge,Seen s){
         return located(challenge,s,network.getPrivate(),locator.getPrivate(),fixes.get(s.cert));
     }
-    ClassFixture(int n)throws Exception{
+    ClassFixture(int n)throws Exception{this(n,false);}
+    ClassFixture(int n,boolean online)throws Exception{
+        this(n,online?new JoinCodes():null);
+    }
+    ClassFixture(int n,JoinCodes codes)throws Exception{
+        boolean online=codes!=null;
+        book=online?Book.online(dir.resolve("db"),secret,auth,t,codes):Book.classroom(dir.resolve("db"),secret,auth,t);
+        calendar=new Campus(auth,book,online?null:issuer.getPublic(),t);
+        api=online?Classroom.online(auth,book,calendar,t):new Classroom(auth,book,calendar,t,network.getPublic(),locator.getPublic(),(id,ch)->source.read(id,ch));
+        if(online){
+            add(GV,true,"S5");
+            for(int i=1;i<=n;i++)add("SV"+i,false,"S5");
+            return;
+        }
         api.survey(AREA,floorPlan("F3"));
         api.coverage(AREA,Set.of(AREA));api.coverage("B204",Set.of("B204"));
         add(GV,true,"S5");
@@ -59,11 +72,14 @@ final class ClassFixture implements AutoCloseable {
         phones.put(id,phone);
         auth.provision(id,teacher,course,phone.login.getPublic());
         login(id,phone.login,false);
-        if(!teacher)api.bind(id,phone.login.getPublic(),phone.use.getPublic(),phone.cert);
+        if(!teacher&&book.online())api.bindDevice(id,phone.login.getPublic(),phone.use.getPublic());
+        else if(!teacher)api.bind(id,phone.login.getPublic(),phone.use.getPublic(),phone.cert);
     }
     void login(String id,KeyPair login,boolean move){
         var assertion=Federation.assertion(id,auth.challenge(id),move?"MOVE":"LOGIN",t.now+30_000,login,issuer.getPrivate());
-        tokens.put(id,api.call("","POST","/campus/identity",assertion).get("token"));
+        // Synthetic test identities; the online HTTP server has no federation endpoint.
+        if(book.online())tokens.put(id,new Federation(auth,book,issuer.getPublic(),t).login(assertion));
+        else tokens.put(id,api.call("","POST","/campus/identity",assertion).get("token"));
     }
     Map<String,String> post(String id,String sid,String op,Map<String,String> f){
         return api.call(tokens.get(id),"POST","/sessions/"+sid+"/"+op,f);
@@ -79,7 +95,8 @@ final class ClassFixture implements AutoCloseable {
         return get(GV,sid,"project").get("qr");
     }
     void record(String id,String sid,String qr){
-        var grant=post(id,sid,"admit",Map.of("qr",qr));
+        var grant=book.online()?api.call(tokens.get(id),"POST","/admit",Map.of("qr",qr)):
+                post(id,sid,"admit",Map.of("qr",qr));
         var reply=recv(book,grant,packet(grant));
         if(reply.status!=Wire.RECORDED||reply.at!=t.now)throw new AssertionError("missing receipt");
     }
@@ -98,7 +115,7 @@ final class ClassFixture implements AutoCloseable {
     String confirm(String id,String sid,Map<String,String> f){return post(id,sid,"confirm",f).get("decision");}
     void decide(String sid,String id,String action,String why){
         teach(sid,"review",Map.of("student",id,"decision",action,"reason",why,
-            "seen",Set.of("DIRECT","MANUAL").contains(action)?"yes":"no","pin","","version",version(sid)));
+            "seen",Set.of("DIRECT","MANUAL","PARTIAL").contains(action)?"yes":"no","pin","","version",version(sid)));
     }
     void finish(String sid){
         if(!teach(sid,"finalize",Map.of("confirm",sid,"version",version(sid))).get("state").equals("FINAL"))

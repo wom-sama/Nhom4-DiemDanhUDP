@@ -1,0 +1,95 @@
+Test wifi, Android Emulator API 30
+Before: Active default network: 104 / WIFI
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  AndroidKeyStore returns distinct opaque keys
+OK 03  without prompt signing fails
+OK 04  public keys are not interchangeable
+OK 05  app obtained lesson and room from QR without a session ID
+OK 06  Android client received server ACK before local confirmation
+OK 07  one UDP exchange from Android
+OK 08  ACK alone leaves a row unconfirmed
+OK 09  unregistered synthetic finger rejected
+OK 10  signed with Android BiometricPrompt and accepted by Java
+OK 11  second signing operation requires authentication again
+OK 12  one signed row, not yet approved by the teacher
+OK 13  teacher finalized the one-row lesson
+PASS Android + Java 13
+After: Active default network: 104 / WIFI
+
+Test cell, Android Emulator API 30
+Before: Active default network: 103 / CELLULAR
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  AndroidKeyStore returns distinct opaque keys
+OK 03  without prompt signing fails
+OK 04  public keys are not interchangeable
+OK 05  app obtained lesson and room from QR without a session ID
+OK 06  Android client received server ACK before local confirmation
+OK 07  one UDP exchange from Android
+OK 08  ACK alone leaves a row unconfirmed
+OK 09  unregistered synthetic finger rejected
+OK 10  signed with Android BiometricPrompt and accepted by Java
+OK 11  second signing operation requires authentication again
+OK 12  one signed row, not yet approved by the teacher
+OK 13  teacher finalized the one-row lesson
+PASS Android + Java 13
+After: Active default network: 103 / CELLULAR
+
+Test handoff, Android Emulator API 30
+Before: Active default network: 104 / WIFI
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  AndroidKeyStore returns distinct opaque keys
+OK 03  without prompt signing fails
+OK 04  public keys are not interchangeable
+OK 05  app obtained lesson and room from QR without a session ID
+OK 06  Android client received server ACK before local confirmation
+OK 07  one UDP exchange from Android
+OK 08  ACK alone leaves a row unconfirmed
+OK 09  Wi-Fi switched off during the prompt
+OK 10  unregistered synthetic finger rejected
+OK 11  signed with Android BiometricPrompt and accepted by Java
+OK 12  second signing operation requires authentication again
+OK 13  one signed row, not yet approved by the teacher
+OK 14  teacher finalized the one-row lesson
+PASS Android + Java 14
+After: Active default network: 103 / CELLULAR
+
+Test offline, Android Emulator API 30
+Before: Active default network: 103 / CELLULAR
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  AndroidKeyStore returns distinct opaque keys
+OK 03  without prompt signing fails
+OK 04  public keys are not interchangeable
+OK 05  app obtained lesson and room from QR without a session ID
+OK 06  Android client received server ACK before local confirmation
+OK 07  one UDP exchange from Android
+OK 08  ACK alone leaves a row unconfirmed
+OK 09  unregistered synthetic finger rejected
+OK 10  no signature success after both routes are disabled
+OK 11  original receipt remains unsigned, never auto-absent
+PASS disconnected 11
+After: Active default network: 105 / CELLULAR
+
+Test changed, Android Emulator API 30
+Before: Active default network: 105 / CELLULAR
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  Android invalidated the per-use key after another fingerprint was enrolled
+PASS biometric-change 2
+After: Active default network: 105 / CELLULAR
+
+Test other, Android Emulator API 30
+Before: Active default network: 105 / CELLULAR
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  AndroidKeyStore returns distinct opaque keys
+OK 03  without prompt signing fails
+OK 04  public keys are not interchangeable
+OK 05  app obtained lesson and room from QR without a session ID
+OK 06  Android client received server ACK before local confirmation
+OK 07  one UDP exchange from Android
+OK 08  ACK alone leaves a row unconfirmed
+OK 09  unregistered synthetic finger rejected
+OK 10  another biometric enrolled before key creation is also accepted
+OK 11  second signing operation requires authentication again
+OK 12  one signed row, not yet approved by the teacher
+OK 13  teacher finalized the one-row lesson
+PASS Android + Java 13
+After: Active default network: 105 / CELLULAR

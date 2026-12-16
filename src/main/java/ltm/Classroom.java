@@ -63,9 +63,19 @@ final class Classroom implements Host.Api {
     private final Wifi wifi;
     private long sweep;
     Classroom(Auth auth,Book book,Campus calendar,LongSupplier clock,PublicKey network,PublicKey locator,Wifi wifi){
-        if(network.equals(Objects.requireNonNull(locator)))throw new IllegalArgumentException("Separate signers required");
+        if(book.online()){
+            if(network!=null||locator!=null||wifi!=null)throw new IllegalArgumentException("Unexpected observation source");
+        }else if(network.equals(Objects.requireNonNull(locator)))throw new IllegalArgumentException("Separate signers required");
         this.locator=locator;
         this.auth=auth;this.book=book;this.calendar=calendar;this.clock=clock;this.network=network;this.wifi=wifi;
+    }
+    static Classroom online(Auth auth,Book book,Campus calendar,LongSupplier clock){
+        need(book.online(),409);
+        return new Classroom(auth,book,calendar,clock,null,null,null);
+    }
+    void bindDevice(String id,PublicKey login,PublicKey use){
+        need(book.online(),409);
+        bind(id,login,use,null);
     }
     // The lab provisions bindings out of band. Never accept an enrollment from a check-in request.
     void bind(String id,PublicKey login,PublicKey use,String cert){
@@ -86,10 +96,10 @@ final class Classroom implements Host.Api {
         }
     }
     private void associate(String id,PublicKey login,PublicKey use,String cert){
-            need(id.matches("[A-Za-z][A-Za-z0-9.]{1,23}")&&cert.matches("[A-Za-z0-9_-]{43}")&&
+            need(id.matches("[A-Za-z][A-Za-z0-9.]{1,23}")&&(book.online()?cert==null:cert!=null&&cert.matches("[A-Za-z0-9_-]{43}"))&&
                 !login.equals(use)&&login.getAlgorithm().equals("EC")&&use.getAlgorithm().equals("EC"),400);
-            need(!keys.contains(login)&&!keys.contains(use)&&!certs.contains(cert),409);
-            bindings.put(id,new Binding(login,use,cert));keys.add(login);keys.add(use);certs.add(cert);
+            need(!keys.contains(login)&&!keys.contains(use)&&(cert==null||!certs.contains(cert)),409);
+            bindings.put(id,new Binding(login,use,cert));keys.add(login);keys.add(use);if(cert!=null)certs.add(cert);
     }
     // A signed observation names an AP group. Only an unambiguous, pre-mapped group is eligible.
     void coverage(String ap,Set<String> rooms){
@@ -150,6 +160,14 @@ final class Classroom implements Host.Api {
         // Neither ECDSA verification nor the observation lookup holds the transaction lock.
         need(verify(p.binding.use,useMessage(id,p.fields),dec(f.get("signature"))),403);
         var nonce=p.fields.get("nonce");
+        if(book.online()){
+            synchronized(book){
+                current(token,key,p,nonce);
+                String decision=book.confirmSigned(token,sid,p.window,p.expires);
+                pending.remove(key);
+                return Map.of("decision",decision);
+            }
+        }
         Stamp s=lookup(p.binding.cert,nonce);
         long now=clock.getAsLong();
         boolean trusted=s!=null&&p.binding.cert.equals(s.cert)&&s.area!=null

@@ -5,7 +5,7 @@ import com.google.zxing.qrcode.QRCodeReader;
 import com.google.zxing.qrcode.QRCodeWriter;
 import java.util.Map;
 
-/** Only the public scan payload enters the bitmap. The four-digit alternative is printed separately. */
+/** Only the public scan payload enters the bitmap. The numeric alternative is printed separately. */
 final class Projection {
     static String roundtrip(Map<String,String> projection)throws Exception{
         var image=new QRCodeWriter().encode(projection.get("qr"),BarcodeFormat.QR_CODE,384,384);

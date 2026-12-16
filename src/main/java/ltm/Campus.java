@@ -21,7 +21,7 @@ final class Campus implements Host.Api{
     private final Federation identity;
     Campus(Auth auth,Book book,PublicKey issuer,LongSupplier time){
         this.auth=auth;this.book=book;clock=time;
-        identity=new Federation(auth,book,issuer,time);
+        identity=book.online()?null:new Federation(auth,book,Objects.requireNonNull(issuer),time);
     }
     // Installed by the fixture, never by a request.
     void person(String id,String name,String section){directory.put(id,new Subject(name,section));}
@@ -36,6 +36,7 @@ final class Campus implements Host.Api{
             var s=calendar.get(sid);
             need(s!=null&&ids.size()<=150&&new HashSet<>(ids).size()==ids.size(),400);
             for(String id:ids)need(auth.studentIn(id,s.course),403);
+            if(book.online())book.refreshMemberships(sid,ids);
             latest.put(sid,List.copyOf(ids));
         }
     }
@@ -48,7 +49,11 @@ final class Campus implements Host.Api{
     }
     private static Set<String> ids(Map<String,String> b){
         Set<String> rows=new TreeSet<>();
-        for(String row:b.get("rows").split("\r\n"))if(!row.startsWith("sid,"))rows.add(row.split(",",3)[1]);
+        for(String row:b.get("rows").split("\r\n")){
+            if(row.startsWith("sid,"))continue;
+            var fields=row.split(",",5);
+            if(!fields[3].equals("WITHDRAWN"))rows.add(fields[1]);
+        }
         return rows;
     }
     private Map<String,String> diff(String token,Slot s){
@@ -62,7 +67,7 @@ final class Campus implements Host.Api{
         }catch(NoSuchAlgorithmException ex){throw new IllegalStateException(ex);}
     }
     private boolean visible(Slot s,Auth.User u,Map<String,Boolean> memberships){
-        if(!u.course().equals(s.course))return false;
+        if(!auth.assigned(u,s.course))return false;
         if(u.teacher())return s.owner.equals(u.id());
         Boolean approved=memberships.get(s.sid);
         return approved!=null?approved:s.initial.contains(u.id())||latest.get(s.sid).contains(u.id());
@@ -70,6 +75,7 @@ final class Campus implements Host.Api{
     private Map<String,String> lists(String token,Auth.User u,String op,String method,Map<String,String> f){
         boolean post=op.equals("history")||op.equals("schedule");
         if(post)require(method,"POST",f,"term");else require(method,"GET",f);
+        if(book.online()&&!u.teacher()&&op.equals("home"))return Map.of("action","SCAN");
         var terms=new TreeSet<String>();var rows=new StringJoiner("\n");int total=0,absent=0;
         Map<String,Boolean> memberships=u.teacher()?Map.of():book.memberships(token);
         for(var s:calendar.values()){
@@ -86,7 +92,9 @@ final class Campus implements Host.Api{
                 if(d.get("state").equals("OPEN")){rows.add(s.sid);total++;}
             }else if(d.get("state").equals("FINAL")){
                 total++;
-                if(u.teacher())rows.add(s.sid+"|"+s.start+"|"+d.get("received")+"|"+d.get("present")+"|"
+                if(u.teacher()&&book.online())rows.add(String.join("|",s.sid,""+s.start,d.get("received"),
+                    d.get("present"),d.get("accepted"),d.get("absent"),d.get("excused"),d.get("partial"),d.get("withdrawn"),d.get("version")));
+                else if(u.teacher())rows.add(s.sid+"|"+s.start+"|"+d.get("received")+"|"+d.get("present")+"|"
                     +d.get("supported")+"|"+d.get("absent")+"|"+d.get("pending")+"|"+d.get("version"));
                 else{
                     if(d.get("decision").equals("ABSENT"))absent++;
@@ -106,12 +114,23 @@ final class Campus implements Host.Api{
     @Override public Map<String,String> call(String token,String method,String path,Map<String,String> f){
         if(path.equals("/campus/identity")){
             need(method.equals("POST"),405);
+            need(identity!=null,404);
             return Map.of("token",identity.login(f));
         }
         synchronized(book){
             Auth.User u=auth.require(token);
             if(path.equals("/sessions")||path.endsWith("/extend")||path.endsWith("/tickets")||path.endsWith("/code"))
                 throw new Reject(403);
+            if(book.online()&&path.equals("/admit")){
+                var grant=new HashMap<>(book.handle(token,method,path,f));
+                var s=calendar.get(grant.get("sid"));
+                need(s!=null,409);
+                grant.put("term",s.term);
+                grant.put("course",s.course);
+                grant.put("room",s.room);
+                grant.put("start",""+s.start);
+                return Map.copyOf(grant);
+            }
             if(path.startsWith("/sessions/"))return book.handle(token,method,path,f);
             String[] p=path.split("/",-1);
             need((p.length==3||p.length==4)&&p[1].equals("campus"),404);
@@ -127,6 +146,12 @@ final class Campus implements Host.Api{
                     require(method,"POST",f,"mode");
                     long now=clock.getAsLong(),remaining=(s.start+s.seconds*1000L-now)/1000;
                     need(now>=s.start&&remaining>=30,409);
+                    if(book.online()){
+                        var roster=latest.get(s.sid);
+                        need(!roster.isEmpty(),409);
+                        return book.handle(token,"POST","/sessions",Map.of("sid",s.sid,"mode",f.get("mode"),
+                            "seconds",""+remaining,"students",String.join(",",roster),"room",s.room,"course",s.course));
+                    }
                     return book.handle(token,"POST","/sessions",Map.of("sid",s.sid,"mode",f.get("mode"),
                         "seconds",""+remaining,"students",String.join(",",s.initial)));
                 }

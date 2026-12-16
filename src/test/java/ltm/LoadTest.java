@@ -24,8 +24,10 @@ public final class LoadTest {
         long elapsed(){return (System.nanoTime()-start)/1000;}
     }
     final Clock t=new Clock();
-    enum Network {FAST, WAIT80, PAIR80, PACED80, RETRY80}
+    enum Network {ONLINE, DELIVER, FAST, WAIT80, PAIR80, PACED80, RETRY80}
     final Network network;
+    private boolean isOnline(){return network==Network.ONLINE||network==Network.DELIVER;}
+    private String evidenceLabel(){return isOnline()?"SIGNED":"SUPPORTED";}
     final int n,shards;
     final String run;
     final KeyPair wifi,locator;
@@ -42,6 +44,7 @@ public final class LoadTest {
             throw new IllegalArgumentException();
         this.n=n;this.shards=shards;
         network=profile;
+        if(isOnline()&&shards!=1)throw new IllegalArgumentException("One joint code directory per online run");
         this.run=(network==Network.FAST?"CLASS":network.name())+"-"+n+"-"+shards+"-"+iteration;
         directory=Check.key();wifi=Check.key();locator=Check.key();ready=new CountDownLatch(n);
     }
@@ -49,10 +52,15 @@ public final class LoadTest {
         final Path temp=Files.createTempDirectory("class-scale-");
         final Auth auth=new Auth(t);
         final String secret=UUID.randomUUID().toString();
-        Book book=Book.classroom(temp.resolve("lab"),secret,auth,t);
+        private Book openBook()throws Exception{
+            return isOnline()?Book.online(temp.resolve("lab"),secret,auth,t):
+                    Book.classroom(temp.resolve("lab"),secret,auth,t);
+        }
+        Book book=openBook();
         final Campus campus=new Campus(auth,book,directory.getPublic(),t);
         final Map<String,String> online=new ConcurrentHashMap<>();
-        final Classroom api=new Classroom(auth,book,campus,t,wifi.getPublic(),locator.getPublic(),(cert,nonce)->{
+        final Classroom api=isOnline()?Classroom.online(auth,book,campus,t):
+                new Classroom(auth,book,campus,t,wifi.getPublic(),locator.getPublic(),(cert,nonce)->{
             // Synthetic pre-associated clients only. No controller, biometrics, human time or external network.
             String zone=online.get(cert);
             if(zone==null)return null;
@@ -85,7 +93,7 @@ public final class LoadTest {
         boolean stopped;
         void stop()throws Exception{
             client.close();host.close();book.close();stopped=true;
-            book=Book.classroom(temp.resolve("lab"),secret,auth,t);
+            book=openBook();
         }
         public void close()throws Exception{
             if(!stopped){client.close();host.close();}book.close();
@@ -121,8 +129,11 @@ public final class LoadTest {
         Course(int i)throws Exception{
             node=nodes.get(i%shards);sid="LTM"+i;subject="C"+i;teacher="GV"+i;url="/sessions/"+sid;
             token=node.user(teacher,true,subject,Check.key());
-            area="A"+i;node.api.coverage(area,Set.of(area));
-            node.api.survey(area,ClassFixture.floorPlan("F"+area));
+            area="A"+i;
+            if(!isOnline()){
+                node.api.coverage(area,Set.of(area));
+                node.api.survey(area,ClassFixture.floorPlan("F"+area));
+            }
             for(int j=0;j<100;j++)students.add(new Job(this,"SV"+(10001+100*i+j)));
         }
         void open(){
@@ -139,6 +150,7 @@ public final class LoadTest {
         byte[] data,tid,down,rid;
         long click,granted,first=-1,last=-1,end,stamp,stored,fromReply;
         int sends;
+        long deliveryStarted=-1;
         boolean setupError;
         PrivateKey device;
         long proofStart,probeAt,confirmed,proofStored;
@@ -190,9 +202,12 @@ public final class LoadTest {
                 go.await();
                 click=t.elapsed();
                 try{
-                    prepare(c.node.exchange(c.url+"/admit",token,Form.encode(Map.of("qr",c.code))));
+                    var entry=c.node.exchange(isOnline()?"/admit":c.url+"/admit",token,Form.encode(Map.of("qr",c.code)));
+                    if(!c.sid.equals(entry.get("sid")))throw new AssertionError("wrong lesson");
+                    prepare(entry);
                     granted=t.elapsed();
-                    send(s);
+                    if(network==Network.DELIVER)deliver();
+                    else send(s);
                 }catch(Reject e){answer="HTTP_"+e.code;}
                 catch(IOException e){answer="IO_"+e.getClass().getSimpleName();}
                 finally{end=t.elapsed();}
@@ -200,6 +215,16 @@ public final class LoadTest {
             }catch(SocketException e){
                 setupError=true;ready.countDown();throw e;
             }
+        }
+        void deliver()throws Exception{
+            String form=Form.encode(Map.of("frame",Federation.enc(data)));
+            deliveryStarted=t.elapsed();
+            var reply=c.node.exchange(c.url+"/deliver",token,form);
+            var a=Wire.open(down,Federation.dec(reply.get("ack")),2);
+            if(a==null||!Arrays.equals(a.tid,tid)||!Arrays.equals(a.rid,rid)||a.status!=Wire.RECORDED)
+                throw new AssertionError("invalid HTTPS delivery");
+            stamp=a.at;
+            answer="DELIVERED";
         }
         void send(DatagramSocket s)throws Exception{
             var out=new DatagramPacket(data,data.length);
@@ -241,7 +266,11 @@ public final class LoadTest {
                 var keys=Check.key();var use=Check.key();
                 j.token=j.c.node.user(j.id,false,j.c.subject,keys);
                 j.device=use.getPrivate();String cert=Federation.enc(Wire.random(32));
-                j.c.node.api.bind(j.id,keys.getPublic(),use.getPublic(),cert);j.c.node.online.put(cert,j.c.area);
+                if(isOnline())j.c.node.api.bindDevice(j.id,keys.getPublic(),use.getPublic());
+                else{
+                    j.c.node.api.bind(j.id,keys.getPublic(),use.getPublic(),cert);
+                    j.c.node.online.put(cert,j.c.area);
+                }
                 return null;
             }));
             for(var f:futures)f.get();
@@ -279,32 +308,39 @@ public final class LoadTest {
                     if(!x[0].equals(c.sid))wrongClass++;
                     long at=x[2].isEmpty()?0:BASE+Duration.between(LocalTime.of(8,0),LocalTime.parse(x[2])).toMillis();
                     if(map.put(x[1],at)!=null)duplicate++;
-                    if(x[3].equals("SUPPORTED"))supported.add(x[1]);
+                    if(x[3].equals(evidenceLabel()))supported.add(x[1]);
                 }
                 for(var j:c.students){
                     if(!map.containsKey(j.id))wrongClass++;
                     j.stored=map.getOrDefault(j.id,0L);
                     j.proofStored=supported.contains(j.id)?1:0;
-                    if(j.evidence.equals("SUPPORTED")&&j.proofStored==0)throw new AssertionError("lost support");
+                    if(j.evidence.equals(evidenceLabel())&&j.proofStored==0)throw new AssertionError("lost support");
                     if(j.proofStored==1&&j.stored==0)throw new AssertionError("no receipt");
                     if(j.stamp>0&&j.stored==0)wrongSuccess++;
                     if(j.stamp>0&&j.stamp!=j.stored)wrongTime++;
-                    if(j.stored>0&&(j.sends==0||j.stored<BASE+j.first/1000||j.stored>=Long.parseLong(j.ticket.get("expires"))))
+                    // An HTTPS control produces no UDP sends. Check its own submission instant and stored path.
+                    long sent=network==Network.DELIVER?j.deliveryStarted:j.first;
+                    if(j.stored>0&&(sent<0||j.stored<BASE+sent/1000||j.stored>=Long.parseLong(j.ticket.get("expires"))))
                         wrongTime++;
+                    if(j.stored>0&&network==Network.DELIVER){
+                        var detail=c.node.book.handle(j.token,"GET",c.url+"/detail",Map.of());
+                        if(j.sends!=0||!"HTTPS".equals(detail.get("via")))throw new AssertionError("delivery path");
+                    }else if(j.stored>0&&j.sends==0)throw new AssertionError("no UDP sends");
                 }
                 if(map.size()!=100)wrongClass++;
             }
             var stat=new TreeMap<String,Integer>();
             try(var csv=new PrintWriter(new GZIPOutputStream(Files.newOutputStream(Path.of(run+".csv.gz"))))){
-                csv.println("session,student,start_us,ticket_us,first_send_us,last_send_us,result_us,sends,result,shown_ms,stored_ms,probe_us,decision_us,decision,supported_stored,first_decision,confirm_calls");
+                csv.println(("session,student,start_us,ticket_us,first_send_us,last_send_us,result_us,sends,result,shown_ms,stored_ms,probe_us,decision_us,decision,supported_stored,first_decision,confirm_calls,deliver_start_us").replace("supported_stored",isOnline()?"signed_stored":"supported_stored"));
                 for(var j:jobs){
                     csv.println(String.join(",",j.c.sid,j.id,""+j.click,""+j.granted,""+j.first,""+j.last,""+j.end,
-                        ""+j.sends,j.answer,""+j.stamp,""+j.stored,""+j.probeAt,""+j.confirmed,j.evidence,""+j.proofStored,j.firstDecision,""+j.confirmCalls));
+                        ""+j.sends,j.answer,""+j.stamp,""+j.stored,""+j.probeAt,""+j.confirmed,j.evidence,""+j.proofStored,j.firstDecision,""+j.confirmCalls,""+j.deliveryStarted));
                     stat.merge(j.answer,1,Integer::sum);
                 }
                 csv.flush();if(csv.checkError())throw new IOException("results file");
             }
             long[] good=jobs.stream().filter(j->j.stamp>0).mapToLong(j->j.end).sorted().toArray();
+            long[] fromGrant=jobs.stream().filter(j->j.stamp>0).mapToLong(j->j.end-j.granted).sorted().toArray();
             long[] firsts=jobs.stream().mapToLong(j->j.first).filter(v->v>=0).sorted().toArray();
             int delivered=(int)jobs.stream().filter(j->j.stored>0).count();
             var row=new LinkedHashMap<String,String>();
@@ -317,13 +353,14 @@ public final class LoadTest {
             row.put("confirmed",""+good.length);row.put("within7300",""+Arrays.stream(good).filter(v->v<=7300000L).count());
             row.put("rows",""+delivered);row.put("missing",""+(n-delivered));row.put("duplicates",""+duplicate);
             row.put("wrong_class",""+wrongClass);row.put("wrong_time",""+wrongTime);row.put("wrong_success",""+wrongSuccess);
+            row.put("after_ticket95_us",""+q(fromGrant,.95));
             row.put("p50_us",""+q(good,.50));row.put("p95_us",""+q(good,.95));row.put("p99_us",""+q(good,.99));
             row.put("last_us",""+jobs.stream().mapToLong(j->j.end).max().orElse(0));row.put("outcomes",stat.toString().replace(",","|"));
             var seen=new TreeMap<String,Integer>();
             for(var j:jobs)seen.merge(j.evidence,1,Integer::sum);
-            long[] both=jobs.stream().filter(j->j.stamp>0&&j.evidence.equals("SUPPORTED")).mapToLong(j->j.confirmed).sorted().toArray();
+            long[] both=jobs.stream().filter(j->j.stamp>0&&j.evidence.equals(evidenceLabel())).mapToLong(j->j.confirmed).sorted().toArray();
             long[] starts=jobs.stream().mapToLong(j->j.click).sorted().toArray();
-            row.put("supported_reopened",""+jobs.stream().filter(j->j.proofStored>0).count());
+            row.put(isOnline()?"signed_reopened":"supported_reopened",""+jobs.stream().filter(j->j.proofStored>0).count());
             row.put("both_confirmed",""+both.length);row.put("both50_us",""+q(both,.5));row.put("both95_us",""+q(both,.95));
             row.put("both99_us",""+q(both,.99));row.put("last_both_us",""+q(both,1));
             row.put("first_click_us",""+starts[0]);row.put("last_click_us",""+starts[n-1]);
@@ -343,6 +380,8 @@ public final class LoadTest {
                 throw new AssertionError("unexpected retry");
             String summary=String.join(",",row.keySet())+"\n"+String.join(",",row.values())+"\n";
             Files.writeString(Path.of(run+".csv"),summary);System.out.print(summary);
+            if(network==Network.DELIVER&&(firsts.length!=0||
+                    snap.stream().anyMatch(st->st.rx()!=0)))throw new AssertionError("unexpected UDP in HTTPS control");
             if(peak.get()>HTTPS_LIMIT)throw new AssertionError("HTTPS limit exceeded");
             if(duplicate+wrongClass+wrongTime+wrongSuccess!=0)throw new AssertionError("integrity");
         }finally{
@@ -352,7 +391,7 @@ public final class LoadTest {
     private static long q(long[] sorted,double p){return sorted.length==0?-1:sorted[(int)Math.ceil(sorted.length*p)-1];}
     public static void main(String[] args)throws Exception{
         Locale.setDefault(Locale.ROOT);
-        if(args.length==0)new LoadTest(100,1,0,Network.FAST).runTrial();
+        if(args.length==0)new LoadTest(100,1,0,Network.ONLINE).runTrial();
         else new LoadTest(Integer.parseInt(args[0]),Integer.parseInt(args[1]),Integer.parseInt(args[2]),
             args.length>3?Network.valueOf(args[3]):Network.FAST).runTrial();
     }

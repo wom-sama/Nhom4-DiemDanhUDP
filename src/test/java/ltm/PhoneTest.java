@@ -12,7 +12,7 @@ import static ltm.Federation.*;
 
 /** Host integration test for our isolated AVD only. One synthetic fingerprint (id 1) must be enrolled. */
 public final class PhoneTest {
-    static final String SERIAL="emulator-5592",AVD="N4CheckUse1216",PKG="vn.s5.classprobe",SID="LTM04",ID="SV01",GV="GV04";
+    static final String SERIAL="emulator-5592",AVD="N4CheckUse1216",PKG="vn.s5.classprobe",SID="DAY",ID="StudentA",GV="Teacher";
     static String adb;
     static String guest(byte[] input,String... args)throws Exception{
         var command=new ArrayList<>(List.of(adb,"-s",SERIAL));command.addAll(List.of(args));
@@ -73,19 +73,13 @@ public final class PhoneTest {
         check("public keys are not interchangeable",!login.equals(use));
         var t=(java.util.function.LongSupplier)System::currentTimeMillis;
         var auth=new Auth(t);
-        var gvKey=key();var network=key();var locator=key();var issuer=key();String cert=enc(Wire.random(32));
+        var gvKey=key();
         String pass=UUID.randomUUID().toString(),passGV=UUID.randomUUID().toString();
         auth.enroll(ID,false,"S5",pass,login);auth.enroll(GV,true,"S5",passGV,gvKey.getPublic());
         var tmp=Files.createTempDirectory("g4-phone-");
-        try(var book=Book.classroom(tmp.resolve("db"),UUID.randomUUID().toString(),auth,t)){
-            var api=new Classroom(auth,book,new Campus(auth,book,issuer.getPublic(),t),t,network.getPublic(),locator.getPublic(),
-                (expected,nonce)->{
-                    long now=t.getAsLong();
-                    return ClassFixture.located(nonce,new ClassFixture.Seen(cert,"AP01",now),network.getPrivate(),
-                            locator.getPrivate(),ClassFixture.location("F3",600,500,100,now));
-                });
-            api.survey("A301",ClassFixture.floorPlan("F3"));
-            api.coverage("AP01",Set.of("A301"));api.bind(ID,login,use,cert);
+        try(var book=Book.online(tmp.resolve("db"),UUID.randomUUID().toString(),auth,t)){
+            var api=Classroom.online(auth,book,new Campus(auth,book,null,t),t);
+            api.bindDevice(ID,login,use);
             try(var host=new Host(book,auth,tmp,api,4096,true)){
                 var teacher=new Client("127.0.0.1",host.http(),host.port(),host.certificate());
                 teacher.login(GV,passGV,gvKey.getPrivate());
@@ -96,29 +90,55 @@ public final class PhoneTest {
                 guest(bytes(config),"shell","run-as "+PKG+" sh -c 'cat > files/config'");
                 begin("send");
                 String ready=await("PROMPT",20);
+                check("app obtained lesson and room from QR without a session ID",ready.contains("RESOLVED_FROM_QR"));
                 check("Android client received server ACK before local confirmation",ready.contains("RECEIPT"));
                 check("one UDP exchange from Android",host.stats().rx()>=1&&host.stats().replies()>=1);
                 var received=teacher.get("/sessions/"+SID);
                 check("ACK alone leaves a row unconfirmed",received.get("logged").equals("1")&&received.get("rows").contains("UNCHECKED"));
                 Thread.sleep(700); // wait for the OS prompt transition before touching the synthetic sensor
+                if(args[1].equals("handoff")){
+                    // On the checked, disposable emulator only. Simulate a change after UDP and before the final POST.
+                    call("shell","svc","wifi","disable");
+                    Thread.sleep(2400);
+                    check("Wi-Fi switched off during the prompt",call("shell","settings","get","global","wifi_on").equals("0"));
+                }
+                boolean offline=args[1].equals("offline");
+                if(offline){
+                    call("shell","svc","wifi","disable");
+                    call("shell","svc","data","disable");
+                    Thread.sleep(1500);
+                }
                 touch(7);
                 check("unregistered synthetic finger rejected",await("MISMATCH",4).contains("MISMATCH")&&
                         teacher.get("/sessions/"+SID+"/exceptions").get("ids").equals(ID));
                 boolean preexisting=args[1].equals("preexisting");
                 touch(preexisting?2:1);
+                if(offline){
+                    try{
+                        var result=await("DONE",24);
+                        check("no signature success after both routes are disabled",result.contains("UNCERTAIN"));
+                        var board=teacher.get("/sessions/"+SID);
+                        check("original receipt remains unsigned, never auto-absent",
+                            board.get("logged").equals("1")&&board.get("rows").contains("UNCHECKED"));
+                        Files.writeString(Path.of("offline-events.txt"),result+"\n");
+                        System.out.println("PASS disconnected "+count);
+                    }finally{call("shell","svc","data","enable");}
+                    return;
+                }
                 String ok=await("DONE",8);
                 check(preexisting?"another biometric enrolled before key creation is also accepted":
-                     "signed with Android BiometricPrompt and accepted by Java",ok.contains("SUPPORTED"));
+                     "signed with Android BiometricPrompt and accepted by Java",ok.contains("SIGNED"));
                 check("second signing operation requires authentication again",ok.contains("SECOND_REFUSED"));
                 var complete=teacher.get("/sessions/"+SID);
-                check("one supported row and zero pending after confirmation",
-                    complete.get("logged").equals("1")&&complete.get("rows").contains("SUPPORTED")&&
+                check("one signed row, not yet approved by the teacher",
+                    !complete.get("rows").contains("ACCEPTED")&&complete.get("logged").equals("1")&&complete.get("rows").contains("SIGNED")&&
                     teacher.get("/sessions/"+SID+"/exceptions").get("ids").isEmpty());
                 Thread.sleep(650); // capture only the test receipt, after the system prompt has gone
                 screen(preexisting?"android-second.png":"android-receipt.png");
                 teacher.post("/sessions/"+SID+"/close");
-                teacher.post("/sessions/"+SID+"/finalize","version",teacher.get("/sessions/"+SID).get("version"),"confirm",SID);
-                check("teacher finalized the one-row lesson",teacher.get("/sessions/"+SID).get("state").equals("FINAL"));
+                teacher.post("/sessions/"+SID+"/finalize","version",teacher.get("/sessions/"+SID).get("version"),"confirm",SID,"acceptSigned","1");
+                check("teacher finalized the one-row lesson",teacher.get("/sessions/"+SID).get("state").equals("FINAL")&&
+                        teacher.get("/sessions/"+SID).get("rows").contains("ACCEPTED"));
                 Files.writeString(Path.of(preexisting?"phone-second-events.txt":"phone-events.txt"),ok+"\n");
             }
         }finally{

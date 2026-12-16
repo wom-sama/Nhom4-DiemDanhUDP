@@ -1,4 +1,8 @@
-# Phân biệt các loạt thử
+# Cách đọc dữ liệu cũ
+
+Luồng hiện hành dùng [ONLINE](README.md) và [bằng chứng hiện hành](evidence/online). Bên dưới là đối chứng ở phiên bản trước. Các thành phần định vị Wi-Fi, lấy mẫu, FULL và ASSISTED không chạy trong ONLINE. [Mã tại lần thử định vị](https://github.com/wom-sama/Nhom4-DiemDanhUDP/tree/16d959ed7b76dc0af6be50f63c67d510714686f6) giúp đọc lại đúng triển khai cũ.
+
+## Phân biệt các loạt thử
 
 **Ca cần giải quyết.** Ở [bản trước](https://github.com/wom-sama/Nhom4-DiemDanhUDP/tree/edb130bc025a58b3a760deb2c8184639fe2b1729), CTRL22 có một máy ở phòng bên. Kết nối AP được ký đúng nhưng ánh xạ địa điểm sai. [Bảng trước](evidence/revision/replay.csv) cho thấy một ca chốt nhầm. [Bảng hiện tại](evidence/replay.csv) giữ nhãn và đầu vào cũ, bổ sung vùng đo từ nguồn giả lập có khóa khác. Kết quả là một người cần đối chiếu, 99 lượt qua. Khi vùng đo thứ hai cũng báo sai, [BOTH_WRONG](evidence/zone-sockets.csv) vẫn có một ca bị nhận nhầm. CTRL23 vẫn lọt khi sinh trắc đã được chia sẻ từ trước.
 

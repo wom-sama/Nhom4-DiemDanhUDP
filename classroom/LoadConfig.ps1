@@ -3,7 +3,7 @@ function Read-LabLoadConfig([string]$File, [System.Collections.IDictionary]$Argu
     $valid = @{
         LTM_LOAD_PEOPLE = @('100','10000')
         LTM_LOAD_NODES = @('1','4','8')
-        LTM_LOAD_NETWORK = @('FAST','WAIT80','PAIR80','PACED80','RETRY80')
+        LTM_LOAD_NETWORK = @('ONLINE','DELIVER','FAST','WAIT80','PAIR80','PACED80','RETRY80')
     }
     $local = @{}
     if (Test-Path -LiteralPath $File -PathType Leaf) {
@@ -32,5 +32,6 @@ function Read-LabLoadConfig([string]$File, [System.Collections.IDictionary]$Argu
         $settings[$name]=$value
     }
     if ($settings.People -eq '100' -and $settings.Nodes -ne '1') {throw 'Load configuration needs one node for one class.'}
+    if ($settings.Network -in @('ONLINE','DELIVER') -and $settings.Nodes -ne '1') {throw 'ONLINE requires one code directory.'}
     return $settings
 }

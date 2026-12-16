@@ -1,72 +1,64 @@
-# Tái hiện bài thử trên một máy
+# Thử nghiệm mạng với Java
 
-Quay về [trang chính](../README.md) hoặc [mở hướng dẫn đọc code](../docs/Bao-ve-code.md). Lệnh bên dưới chạy tại thư mục gốc. Toàn bộ tài khoản và đầu vào do nhóm tạo. Hệ thống chỉ có giảng viên và sinh viên. Nguồn Wi‑Fi là dịch vụ kỹ thuật giả lập.
-
-## Chọn một bài thử
+Bắt đầu từ thư mục gốc. Tệp `Run-Classroom.ps1` kiểm SHA-256 hai thư viện và dữ liệu gốc, sau đó biên dịch bằng `--release 21`. Thư mục kết quả là `build/run/classroom`. Kết quả không được ghi đè vào bằng chứng công bố.
 
 ```powershell
-.\classroom\Run-Classroom.ps1 demo
-.\classroom\Run-Classroom.ps1 zone
-.\classroom\Run-Classroom.ps1 wifi
-.\classroom\Run-Classroom.ps1 cohort
-.\classroom\Run-Classroom.ps1 roundtrip
+.\Chay-demo.cmd --no-pause
+.\Chay-demo.cmd online --no-pause
+.\Chay-demo.cmd routes --no-pause
+.\Chay-demo.cmd evidence --no-pause
+.\Chay-demo.cmd frames --no-pause
 .\classroom\Run-Classroom.ps1 all
 ```
 
-- `demo` in hành trình LTM04 và LTM05. `network` chạy cùng luồng có thêm xác nhận của test. [Bản ghi minh họa](evidence/trace.csv) dùng đồng hồ mô phỏng cho giờ điểm danh và bộ đếm thực cho thời gian xử lý.
-- `zone` thử chữ ký, hình học, thời hạn, thay thiết bị, hàng chờ hỗn hợp và [năm mức sai số](evidence/zone-grid.csv). `wifi` mở hai server HTTPS loopback, sử dụng UDP giữa client và ứng dụng, H2 cho sổ, kiểm [sáu lớp](evidence/zone-sockets.csv).
-- `cohort` chạy lại [tám lớp cũ và 23 lớp đối chứng](evidence/replay.csv). Nhãn đúng sai chỉ ở bộ chấm. `roundtrip` chạy [ba loạt của cùng tám lớp](evidence/roundtrip.csv) qua socket, phân biệt hỗ trợ trước và sau khi ngừng nhận.
-- `review` kiểm thời hạn và xử lý mâu thuẫn. `proof`, `boundary`, `observations` kiểm xác nhận và kênh lấy dữ liệu. `ledger`, `teaching`, `term` kiểm quy tắc sổ và lớp học. `stagger` kiểm nhịp thử lại trong client mô phỏng. `all` chạy các bộ thử chính và một lượt load 100 người. Các lệnh Android và tải lớn tách riêng.
-- [Android](mobile) có mẫu thử khóa và BiometricPrompt. Cần môi trường giả lập riêng, Android SDK và cấu hình kiểm thử phù hợp. [Dấu mốc lần thử trước](evidence/phone.txt), [thêm vân tay sau](evidence/changed.txt) và [có vân tay từ trước](evidence/preexisting.txt) không phải kết quả mới trên điện thoại thật.
-
-Chỉ đọc kết quả khi lệnh kết thúc thành công. Tệp cũ có thể còn trong `build/run/classroom` nếu quá trình gián đoạn. Mốc đo trong `evidence` được chọn có chủ đích và không bị script ghi đè.
-
-## Đọc từng trường hợp Wi‑Fi
-
-| Ca | Phản hồi ban đầu | Kết quả |
+| Lệnh | Điều cần đọc | Bằng chứng |
 |---|---|---|
-| CLEAR | Đủ 100 lượt | Không gọi ai |
-| OUTSIDE | AP bị gán nhầm phòng, vùng đo thứ hai nằm ngoài | 99 lượt qua, 1 lượt cần giảng viên xét |
-| BORDER | Một vùng sai số chạm ranh giới | Lượt đó xác nhận lại, đủ 100 giờ cũ |
-| RECOVER | 100 lượt thiếu phép đo | Nguồn phục hồi, 100 lượt xác nhận bổ sung |
-| OUTAGE | 100 lượt thiếu phép đo kéo dài | Không tự gọi cả lớp, không chốt |
-| BOTH_WRONG | AP và vị trí cùng khớp nhầm | Một ca lọt, dù đủ hai chữ ký |
+| demo | Thấy hai lần gửi cùng mã băm, mất yêu cầu, sai khóa, đóng sổ và khôi phục | [31 mốc](evidence/trace.csv) |
+| online | 84 kiểm tra mã, danh sách, phân quyền, chốt và ngoại lệ | [Các dòng OK](evidence/online/cases.txt) |
+| routes | 16 kiểm tra socket và đường dự phòng. Hai người dùng chung địa chỉ và cổng. Cùng gói đi từ 127.0.0.1 rồi 127.0.0.2 | [Bài thử](../src/test/java/ltm/RoutesTest.java) |
+| evidence | Phát lại 794 dòng và kiểm sáu lớp 100 người | [Tám ca](evidence/online/online-replay.csv), [sáu lớp](evidence/online/online-class.csv) |
+| frames | Thử nghiệm riêng hai giá trị liên tiếp, mỗi giá trị có hạn 3 giây | [Năm đầu vào](evidence/online/frames.csv) |
+| all | Hồi quy luồng hiện hành, các thử nghiệm lịch sử và một lượt tải 100. Không tự chạy máy ảo | [Script](Run-Classroom.ps1) |
 
-Phòng giả lập 12 × 10 m. Dữ liệu định vị có tâm, sai số và ba mốc AP khác nhau. Tình huống OUTSIDE dùng x = 14,5 m, y = 5 m, bán kính 1 m. Tọa độ do nguồn mô phỏng đưa vào, **không có phép đo sóng thực tế**. Khi thử 100 tâm ghế chia đều, bán kính 1 m cho 64 vị trí qua và 36 vị trí chờ. Với bán kính 5 m, đường kính đã bằng cạnh ngắn, không có điểm nào nằm trọn mà không chạm tường.
+Các ca thử không yêu cầu tải danh sách thật lên GitHub. [LocalRoster](../src/main/java/ltm/LocalRoster.java) đọc tệp ngoại tuyến trong [RoutesTest](../src/test/java/ltm/RoutesTest.java). Tạo từ một nguồn tin cậy với cột duy nhất `student`. Lab dùng tài khoản giả. Không đặt dữ liệu người học vào cây mã nguồn.
 
-`WAIT_NETWORK` giữ giờ. Chỉ dẫn `REMEASURE` đề nghị lấy quan sát mới nếu có thể. `WAIT_SOURCE` chờ nguồn hoặc độ chính xác tốt hơn. `REVIEW` chỉ tới trường hợp đã có mâu thuẫn được ghi. Trạng thái `PENDING` cần xét riêng. Mất câu trả lời xác nhận thì `GET /detail` đối chiếu mã buổi và giờ cũ. Mất ACK gói ghi nhận thì `GET /me` trước khi cân nhắc gửi cùng gói bằng HTTPS.
-
-[Định dạng tham khảo của Cisco Meraki](https://developer.cisco.com/meraki/scanning-api/3-0/) có thông tin vị trí và độ bất định. [Tổng quan của hãng](https://developer.cisco.com/meraki/scanning-api/overview/) mô tả cơ chế gửi dữ liệu theo đợt. Nhóm tự thiết kế định dạng ký theo nonce, hạn 5 giây và cách đối chiếu. Chưa xác nhận mạng trường có API tương đương. Không thể thay dữ liệu thiếu bằng SSID, IP chung hoặc tọa độ do sinh viên tự khai.
-
-## Tải và cấu hình
-
-[.env.example](../.env.example) chỉ dùng cho lệnh `load`. Tham số đã truyền ghi đè biến tiến trình, rồi mới đến tệp `.env` cục bộ và mặc định. [LoadConfig.ps1](LoadConfig.ps1) chỉ nhận giá trị thuộc danh sách cho phép, từ chối khóa lặp, khóa lạ, chuỗi lệnh và cấu hình một lớp có nhiều Host. Có thể chạy [test-settings.ps1](audit/test-settings.ps1) trong bản clone sạch chưa có `.env` riêng.
-
-| Tên | Giá trị | Ý nghĩa |
-|---|---|---|
-| LTM_LOAD_PEOPLE | 100 hoặc 10000 | Một lớp hoặc 100 lớp, 100 client/lớp |
-| LTM_LOAD_NODES | 1, 4, 8 | Số Host trong cùng JVM. Một lớp dùng 1 Host |
-| LTM_LOAD_NETWORK | FAST, WAIT80, PAIR80, PACED80, RETRY80 | Trả ngay, trễ 80 ms, giữ cặp, hẹn giờ hoặc hẹn giờ kèm thử lại |
-
-Các giá trị `80` chỉ độ trễ bổ sung tại nguồn dữ liệu mô phỏng. WAIT80 xin nonce ngay. PAIR80 giữ một suất của bộ phát qua hai yêu cầu. PACED80 xếp lượt xin nonce cách nhau 25 ms trên mỗi Host. RETRY80 thêm tối đa hai lần `/confirm` khi còn hạn và chỉ gặp lỗi chờ phù hợp. Không kéo dài nonce. Đơn vị đo là một lượt có đủ dữ liệu gốc. Chưa tính thời gian đăng nhập hay đặt tay. Tối đa 64 yêu cầu HTTPS đang chờ trên toàn bộ bộ phát. 10.000 client tạo ra tải lớn trên một máy, không đại diện cho 10.000 điện thoại.
+## Đo tải và so sánh cách gửi
 
 ```powershell
-# Kiểm bảng công khai bằng Python 3
-python classroom/audit/verify-pacing.py
-
-# Tùy chọn tái lập 24 lượt chạy có độ trễ. Cần đủ cổng loopback, bộ nhớ và thời gian.
-foreach ($nodes in 1,4,8) {
-    $people = if ($nodes -eq 1) {100} else {10000}
-    foreach ($network in 'WAIT80','PACED80','RETRY80') {
-        if ($nodes -eq 8 -and $network -eq 'WAIT80') {continue}
-        foreach ($i in 1,2,3) {
-            .\classroom\Run-Classroom.ps1 load -People $people -Nodes $nodes -Network $network -Run $i
-        }
-    }
-}
-python classroom/audit/verify-pacing.py build/run/classroom
+.\classroom\Run-Classroom.ps1 load -Network ONLINE -Nodes 1 -People 100 -Run 1
+.\classroom\Run-Classroom.ps1 load -Network DELIVER -Nodes 1 -People 100 -Run 1
+.\classroom\Run-Classroom.ps1 load -Network ONLINE -Nodes 1 -People 10000 -Run 1
 ```
 
-Khi nhận thư mục dữ liệu thô, chương trình đọc các bản ghi CSV nén theo client và bảng tổng kết, tính lại p95 theo thứ hạng gần nhất, kiểm giờ, số lớp, số dòng và số lần gửi lại. Mỗi cấu hình dùng trung vị của ba p95, gồm cả phản hồi lỗi. Kết quả mới ở `build/run/audit/zone-load.csv`. Dữ liệu thô được giữ ở máy thử, không đưa lên GitHub.
+Cấu hình ưu tiên tham số lệnh, biến môi trường, [.env](../.env.example) rồi mặc định. Chỉ nhận ba tên cấu hình có trong tệp mẫu và các giá trị thuộc danh sách cho phép. ONLINE và DELIVER dùng **một** Host với bảng tra mã chung. Không cấu hình nhiều host cho buổi học nếu chưa có cách phân tuyến và đồng bộ mã.
 
-[Bảng 24 lần](evidence/zone-load.csv) và [24 lần kiểm lại](evidence/zone-repeat.csv) thuộc hai loạt kiểm vùng có hai chữ ký. Xem [cách đối chiếu](REVISION.md). [Bảng 15 lần trước](evidence/pacing/summary.csv) và [loạt ghép cặp](evidence/delays.csv) là các mốc độc lập, giữ để so đọc báo cáo. Hiệu năng thay đổi theo tải nền. Không dùng tỷ lệ phản hồi lỗi để suy diễn nguyên nhân của mọi HTTP 403.
+[LoadTest](../src/test/java/ltm/LoadTest.java) khởi tạo trước tài khoản, phiên, khóa và danh sách giả. Máy phát tải làm nóng một GET, chuẩn bị socket và giải phóng các tác vụ cùng mốc. Tối đa 64 yêu cầu HTTPS đồng thời từ máy phát. Phép thử có mạng loopback thật, ký ECDSA phần mềm, H2 trên đĩa. Mỗi lần chạy khởi động lại JVM. Chưa tính đăng nhập, đọc camera, sinh trắc, thời gian người thật và mạng trường. Máy Windows, i7-12700H, RAM khoảng 40 GiB, JDK 25.0.1, heap tối đa 768 MiB.
+
+ONLINE gửi CHECKIN qua UDP. Luồng ghi có thể gom 1–32 gói trong một COMMIT. DELIVER gửi frame cùng định dạng qua HTTPS và mỗi yêu cầu tự COMMIT. Không có UDP gửi trong lượt DELIVER. HTTPS dùng HTTP/1.1 trong TLS 1.3. Cả hai đều có /admit trước và /probe, /confirm sau. Vì cách ghi, giới hạn kết nối và số yêu cầu khác nhau, số liệu so được hai thiết kế, không tách được hiệu ứng riêng của giao thức.
+
+**[15 lượt thử](evidence/online/load.csv)** gồm sáu cặp 100 client đảo thứ tự mỗi cặp và ba lượt 100 lớp × 100 client. Mỗi giá trị là trung vị các p95 tính từ mốc xuất phát chung. Số trong ngoặc là nhỏ nhất và lớn nhất của các p95, không phải khoảng tin cậy.
+
+| Đường gửi | Tới phản hồi ghi giờ | Tới phản hồi đã ký |
+|---|---:|---:|
+| 100, UDP | 288 ms (260–307) | 532 ms (499–570) |
+| 100, HTTPS | 361 ms (349–409) | 620 ms (588–697) |
+| 10.000, UDP | 4,89 s (4,26–5,08) | 15,08 s (14,49–15,61) |
+
+Mỗi lượt sắp tăng thời gian rồi lấy vị trí ceil(0,95 × số thành công). Cả 31.200 yêu cầu đều có biên nhận và chữ ký trong sổ mở lại. Bốn cột kiểm sai giờ, sai lớp, trùng và báo thành công sai đều bằng 0. Tại 10.000 client, lần gửi UDP đầu của người cuối rơi trong khoảng 4,41–5,24 giây kể từ mốc chung. Việc cấp ticket qua HTTPS đã giãn các gói ra. Không có bằng chứng rằng server nhận đồng thời 10.000 datagram trong một mili giây.
+
+- `p95_us`, `both95_us` đo hai mốc ở bảng. `after_ticket95_us` tính từ ngay sau khi nhận ticket, gồm cả chờ kết nối và xử lý. Không cộng p95 của các đoạn với nhau.
+- `client_p95_us` và `client_both95_us` bỏ thời gian chờ tác vụ bắt đầu chạy. `signed_reopened` kiểm chữ ký đã lưu trạng thái sau khi mở lại H2, không lưu dữ liệu sinh trắc.
+- Máy phát ghi dữ liệu từng lượt trong `build/run/classroom/*.csv.gz`. `trace_sha256` là SHA-256 của nội dung giải nén dùng khi tổng hợp. Từng lần chạy sinh số ngẫu nhiên và thời gian khác nhau. Kho công khai chỉ giữ tổng hợp để giới hạn dung lượng.
+
+## Điện thoại thử nghiệm
+
+[Nhật ký Android](evidence/online/android.txt) gồm 66 kiểm tra trên một AVD dùng một lần, Android 11 API 30. APK nhận **nội dung** QR qua cấu hình tạm rồi tự tìm buổi. Ứng dụng không nhận sẵn mã buổi. Quan sát đường mặc định của hệ điều hành bằng ADB riêng ngoài ứng dụng. Không truyền tên mạng hoặc vị trí cho server. Trong máy ảo, 10.0.2.2 trỏ tới địa chỉ loopback máy chủ.
+
+1. Thiết lập máy ảo riêng tên `N4CheckUse1216` trên cổng 5592, chỉ dùng cảm biến giả. Đặt khóa màn hình, đăng ký ngón mô phỏng 1. Không dùng điện thoại thật. [PhoneTest](../src/test/java/ltm/PhoneTest.java) kiểm cả tên AVD và API trước khi thử.
+2. [Build-Phone.ps1](mobile/Build-Phone.ps1) cần Android SDK platform 36 và build-tools 36.0.0. Script tạo khóa ký thử ngắn hạn, xóa sau khi ký. Mỗi bản build dùng khóa ký mới. Cài APK thử trong AVD sạch bằng `adb -s emulator-5592 install -t build/classphone/lab-test.apk`.
+3. Chạy `.\classroom\Run-Classroom.ps1 phone` lần lượt khi Wi-Fi ảo bật, và khi Wi-Fi ảo tắt, dữ liệu di động ảo bật. Với `handoff`, bắt đầu có Wi-Fi và dữ liệu di động. Bài thử tắt Wi-Fi sau ACK. Với `offline`, bài thử tắt cả hai trong lúc chờ ký rồi mở lại dữ liệu di động. Các lệnh này chỉ dùng cho máy ảo thử riêng.
+4. Thêm ngón mô phỏng 2 sau khi khóa đã tạo và chạy `changed`. Chạy `preexisting` để tạo khóa mới khi đã có hai ngón, thử ngón 2. Thêm ngón mới sau tạo khóa làm khóa cũ vô hiệu trên cấu hình đã thử. Những ngón có sẵn có thể cùng xác thực. Không suy ra danh tính chủ máy từ một lần ký.
+
+## Dữ liệu lịch sử
+
+[REVISION.md](REVISION.md) tách các thử nghiệm Wi-Fi và lấy mẫu cũ khỏi ONLINE. Lệnh `wifi` chỉ dùng để tái hiện phản ví dụ của bản cũ. Xem [bản đồ code](../docs/Bao-ve-code.md) để trả lời về trạng thái và API.

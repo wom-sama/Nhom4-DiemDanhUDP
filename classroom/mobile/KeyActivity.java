@@ -18,7 +18,7 @@ import java.security.spec.ECGenParameterSpec;
 
 /** Ephemeral API-30 instrumentation screen. Test-only. Never install on a personal phone. */
 public class KeyActivity extends Activity {
-    private static final String LOGIN="login",USE="attend",ID="SV01",SID="LTM04",S="/sessions/LTM04";
+    private static final String LOGIN="login",USE="attend",ID="StudentA";
     private TextView view;
     private void line(LinearLayout list,String text,int size,int color,boolean bold,int top){
         TextView row=new TextView(this);
@@ -26,13 +26,13 @@ public class KeyActivity extends Activity {
         if(bold)row.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         row.setPadding(0,top,0,0);list.addView(row);
     }
-    private void showReceipt(Client.Result r,String status){
+    private void showReceipt(Client.Result r,String status,String room){
         LinearLayout page=new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);page.setPadding(52,84,52,40);
         page.setBackgroundColor(0xfff5f8fe);
-        line(page,"LẬP TRÌNH MẠNG     /     S5",14,0xff1261ae,true,0);
-        line(page,SID+"     "+ID,26,0xff122857,true,38);
-        line(page,status.equals("SUPPORTED")?"Đủ điều kiện":"Cần đối chiếu",27,0xff006651,true,70);
+        line(page,"ĐIỂM DANH",14,0xff1261ae,true,0);
+        line(page,"Phòng "+room,26,0xff122857,true,38);
+        line(page,status.equals("SIGNED")?"Đã ký xác nhận":status.equals("UNCERTAIN")?"Chưa rõ kết quả ký":"Cần đối chiếu",27,0xff006651,true,70);
         java.text.SimpleDateFormat time=new java.text.SimpleDateFormat("HH:mm:ss.SSS",Locale.ROOT);
         time.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         line(page,"Giờ server ghi nhận",15,0xff4a6282,false,36);
@@ -42,8 +42,8 @@ public class KeyActivity extends Activity {
         line(page,"ACK             "+Wire.REPLY+" byte  ←",17,0xff102454,false,8);
         line(page,"Kết quả từ Java",17,0xff1261ae,true,46);
         line(page,r.status+"   /   "+status,15,0xff102454,true,20);
-        line(page,"Chờ giảng viên chốt sổ",16,0xff4a6282,false,42);
-        line(page,"Android Emulator, Wi-Fi mô phỏng",12,0xff4a6282,false,72);
+        line(page,status.equals("SIGNED")?"Chờ giảng viên chốt sổ":"Có mạng lại, hãy kiểm tra kết quả",16,0xff4a6282,false,42);
+        line(page,"Android Emulator   •   Máy chủ Java",12,0xff4a6282,false,72);
         setContentView(page);
     }
     private KeyStore ks;
@@ -64,7 +64,7 @@ public class KeyActivity extends Activity {
         super.onCreate(state);
         view=new TextView(this);view.setGravity(Gravity.CENTER);view.setTextSize(21);
         view.setTextColor(0xff112549);view.setBackgroundColor(0xfff6f9fd);
-        view.setText("Lập trình mạng\nLTM04");setContentView(view);
+        view.setText("Đang kiểm tra mã điểm danh…");setContentView(view);
         try{write("state","START\n",false);}catch(IOException e){throw new IllegalStateException(e);}
         final String phase=getIntent().getStringExtra("step");
         new Thread(()->{
@@ -135,17 +135,22 @@ public class KeyActivity extends Activity {
         if(!f.delete())throw new IOException("test config");
         Client c=new Client("10.0.2.2",Integer.parseInt(lines[2]),Integer.parseInt(lines[3]),Base64.getUrlDecoder().decode(lines[1]));
         c.login(ID,lines[0],(PrivateKey)ks.getKey(LOGIN,null));mark("LOGIN");
-        Client.Result r=c.send(SID,c.post(S+"/admit","qr",lines[4]));
+        Map<String,String> grant=c.post("/admit","qr",lines[4]);
+        final String sid=grant.get("sid");
+        final String room=grant.get("room");
+        if(sid==null||room==null||grant.get("course")==null)throw new SecurityException();
+        mark("RESOLVED_FROM_QR");
+        Client.Result r=c.send(sid,grant);
         if(r.at<=0)throw new IOException("receipt");
         mark("RECEIPT "+r.status+" "+r.sends);
-        final Map<String,String> p=c.post(S+"/probe");
-        if(!SID.equals(p.get("sid"))||r.at!=Long.parseLong(p.get("at")))throw new SecurityException();
+        final Map<String,String> p=c.post("/sessions/"+sid+"/probe");
+        if(!sid.equals(p.get("sid"))||r.at!=Long.parseLong(p.get("at")))throw new SecurityException();
         final Signature operation=signature();
-        final byte[] body=String.join("\n","N4-CHECKIN-1",SID,ID,p.get("at"),p.get("nonce"),p.get("until")).getBytes(StandardCharsets.UTF_8);
+        final byte[] body=String.join("\n","N4-CHECKIN-1",sid,ID,p.get("at"),p.get("nonce"),p.get("until")).getBytes(StandardCharsets.UTF_8);
         runOnUiThread(()->{
-            view.setText("Lập trình mạng\nĐã nhận yêu cầu điểm danh");
+            view.setText("Server đã ghi nhận thời điểm\nChờ xác nhận trên điện thoại");
             BiometricPrompt prompt=new BiometricPrompt.Builder(this)
-               .setTitle("Xác nhận điểm danh").setSubtitle("Lập trình mạng  •  LTM04")
+               .setTitle("Xác nhận điểm danh").setSubtitle("Phòng "+room+"  •  "+grant.get("course"))
                .setDescription("Dùng vân tay để xác nhận lượt này.")
                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
                .setNegativeButton("Để sau",getMainExecutor(),(d,which)->mark("CANCELLED")).build();
@@ -159,12 +164,14 @@ public class KeyActivity extends Activity {
                             try{
                                 Signature sig=result.getCryptoObject().getSignature();sig.update(body);
                                 String value=enc(toRaw(sig.sign()));
-                                Map<String,String> answer=c.post(S+"/confirm","nonce",p.get("nonce"),"signature",value);
+                                Map<String,String> proof=new java.util.HashMap<>();
+                                proof.put("nonce",p.get("nonce"));proof.put("signature",value);
+                                Map<String,String> answer=c.confirmUse(sid,r.at,proof);
                                 String decision=answer.get("decision");
                                 mark(decision);
                                 if(!refused())throw new SecurityException();
                                 mark("SECOND_REFUSED");
-                                runOnUiThread(()->showReceipt(r,decision));
+                                runOnUiThread(()->showReceipt(r,decision,room));
                                 mark("DONE");
                             }catch(Throwable e){fail(e);}
                         }).start();

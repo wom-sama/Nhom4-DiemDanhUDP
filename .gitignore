@@ -35,3 +35,11 @@ hs_err_pid*
 # Only synthetic summaries belong in the public tree
 *.csv.gz
 !/src/test/resources/ground-truth.csv.gz
+
+# Operator data stays outside version control
+/local/
+roster.csv
+roster-*.csv
+*.secrets
+*.pkcs12
+*.der

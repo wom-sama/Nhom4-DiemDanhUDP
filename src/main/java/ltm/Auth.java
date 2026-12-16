@@ -14,6 +14,7 @@ final class Auth {
     private record Account(User user,byte[] salt,byte[] verifier,PublicKey key){}
     private record Session(User user,long expiry){}
     private record Nonce(String value,long expiry){}
+    private final Map<String,Set<String>> enrolled=new HashMap<>();
     private final Map<String,Account> accounts=new HashMap<>();
     private final Map<String,Session> sessions=new HashMap<>();
     private final Map<String,String> current=new HashMap<>();
@@ -49,9 +50,17 @@ final class Auth {
         need(!accounts.containsKey(a.user.id)&&devices.add(a.key),409);
         accounts.put(a.user.id,a);
     }
+    // Additional courses come only from a pre-checked directory outside HTTP.
+    synchronized void assign(String id,String course){
+        need(accounts.containsKey(id)&&course.matches("[A-Z][A-Z0-9]{1,12}"),400);
+        enrolled.computeIfAbsent(id,k->new HashSet<>()).add(course);
+    }
+    synchronized boolean assigned(User u,String course){
+        return u.course.equals(course)||enrolled.getOrDefault(u.id,Set.of()).contains(course);
+    }
     synchronized boolean studentIn(String id,String course){
         Account a=accounts.get(id);
-        return a!=null&&!a.user.teacher()&&a.user.course().equals(course);
+        return a!=null&&!a.user.teacher()&&assigned(a.user,course);
     }
 
     synchronized String challenge(String id){

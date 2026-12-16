@@ -1,9 +1,9 @@
 [CmdletBinding()]
-param([ValidateSet('demo','ledger','zone','wifi','review','proof','boundary','teaching','observations','stagger','cohort','network','roundtrip','term','load','phone','changed','preexisting','all')][string]$Mode='all',
+param([ValidateSet('demo','online','frames','evidence','routes','ledger','zone','wifi','review','proof','boundary','teaching','observations','stagger','cohort','network','roundtrip','term','load','phone','changed','preexisting','handoff','offline','all')][string]$Mode='all',
       [ValidateSet(100,10000)][int]$People=100,
       [ValidateSet(1,4,8)][int]$Nodes=1,
       [ValidateRange(0,12)][int]$Run=0,
-      [ValidateSet('FAST','WAIT80','PAIR80','PACED80','RETRY80')][string]$Network='FAST')
+      [ValidateSet('ONLINE','DELIVER','FAST','WAIT80','PAIR80','PACED80','RETRY80')][string]$Network='ONLINE')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $root
@@ -33,8 +33,8 @@ try {
     & "$jdk\javac.exe" -encoding UTF-8 --release 21 -cp "$classes;$h2;$qr" -d $tests $testSources
     if($LASTEXITCODE -ne 0){throw 'Cannot compile the test clients.'}
     Set-Location -LiteralPath $dir
-    $runs=[ordered]@{ledger='LedgerTest';zone='ZoneTest';wifi='ZoneSocketTest';review='ReviewTest';proof='ProofTest';boundary='BoundaryTest';teaching='TeachingTest';observations='ObservationTest';stagger='StaggerTest';cohort='ReplayTest';network='TraceTest';roundtrip='RoundTripTest';term='TermTest';load='LoadTest'}
-    if($Mode -in @('phone','changed','preexisting')){ $runs[$Mode]='PhoneTest' }
+    $runs=[ordered]@{online='OnlineTest';frames='FrameTest';evidence='EvidenceTest';routes='RoutesTest';ledger='LedgerTest';zone='ZoneTest';wifi='ZoneSocketTest';review='ReviewTest';proof='ProofTest';boundary='BoundaryTest';teaching='TeachingTest';observations='ObservationTest';stagger='StaggerTest';cohort='ReplayTest';network='TraceTest';roundtrip='RoundTripTest';term='TermTest';load='LoadTest'}
+    if($Mode -in @('phone','changed','preexisting','handoff','offline')){ $runs[$Mode]='PhoneTest' }
     if($Mode -eq 'demo'){
         $encodingBefore=[Console]::OutputEncoding
         try{
@@ -52,7 +52,7 @@ try {
         if($Mode -ne 'all' -and $Mode -ne $k){continue}
         $file=Join-Path $dir "$k.txt"
         $extra=@()
-        if($k -in @('phone','changed','preexisting')){
+        if($k -in @('phone','changed','preexisting','handoff','offline')){
             $extra=@("$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe",$k)
         }
         if($k -eq 'load'){
