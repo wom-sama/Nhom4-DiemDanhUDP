@@ -1,7 +1,0 @@
-seq	epoch_ms	actor	action	student	reason
-6	1797210630000	gv5	FINAL		verified=2
-5	1797210628000	gv5	MANUAL	SV02	Đã kiểm thẻ tại lớp
-4	1797210615000	SV02	APPEAL	SV02	
-3	1797210614000	gv5	VERIFIED	SV01	Thẻ và mã khớp
-2	1797210602000	gv5	SAMPLE		count=2, k=1, logged=1
-1	1797210000000	gv5	OPEN		SAMPLE

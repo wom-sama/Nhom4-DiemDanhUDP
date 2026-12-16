@@ -1,2 +1,0 @@
-input=4096 mismatched=0 errors={}
-PASS 4096 pristine QR rasters

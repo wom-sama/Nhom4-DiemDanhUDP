@@ -8,4 +8,4 @@ JDK, Android SDK và ảnh máy ảo sử dụng theo môi trường riêng. Gó
 
 Không chứa mã, gói cài, ảnh chụp riêng tư hoặc khóa của ứng dụng e-HUTECH.
 
-**ZXing core 3.5.4** của ZXing authors dùng trong các bài thử ảnh QR ở campus và classroom. [JAR gốc](https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.4/core-3.5.4.jar) · [mã nguồn](https://github.com/zxing/zxing/tree/zxing-3.5.4) · [Apache License 2.0](campus/LICENSE-ZXing.txt). JAR nguyên bản, SHA-256 71DE5D89341B5FCF5DD89DA7F44E84D825D0E084CDF3EC77C9ABE26B0F0CEB13. Không cần tải khi chạy.
+**ZXing core 3.5.4** của ZXing authors dùng trong các bài thử ảnh QR trong phần demo và kiểm thử. [JAR gốc](https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.4/core-3.5.4.jar) · [mã nguồn](https://github.com/zxing/zxing/tree/zxing-3.5.4) · [Apache License 2.0](lib/LICENSE-ZXing.txt). JAR nguyên bản, SHA-256 71DE5D89341B5FCF5DD89DA7F44E84D825D0E084CDF3EC77C9ABE26B0F0CEB13. Không cần tải khi chạy.

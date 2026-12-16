@@ -1,3 +1,0 @@
-Prepared CLASS-100-1-4 in 1.67 s. Opening sockets.
-run,size,classes,https_peak,https_total,udp_users,udp_tx,first_start_us,last_start_us,ack_first,ack_any,confirmed,within7300,rows,missing,duplicates,wrong_class,wrong_time,wrong_success,p50_us,p95_us,p99_us,last_us,outcomes,supported_reopened,both_confirmed,both50_us,both95_us,both99_us,last_both_us,first_click_us,last_click_us,decision_outcomes,udp_read,processed,reply_tx,q_drop,q_peak,q_max_us,rcvbuf
-CLASS-100-1-4,100,1,64,300,100,100,25125,272991,100,100,100,100,100,0,0,0,0,0,207603,271810,277288,279274,{ACK=100},100,100,422490,509762,518960,520241,156,10798,{SUPPORTED=100},100,100,100,0,5,5436,65536

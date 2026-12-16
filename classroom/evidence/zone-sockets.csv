@@ -1,0 +1,7 @@
+case,n,acks,wifi_reads,first_supported,first_check,first_wait,final_supported,review_rows,changed_times,wrong_accept,closed
+CLEAR,100,100,100,100,0,0,100,0,0,0,true
+OUTSIDE,100,100,100,99,1,0,99,1,0,0,true
+BORDER,100,100,101,99,0,1,100,0,0,0,true
+RECOVER,100,100,200,0,0,100,100,0,0,0,true
+OUTAGE,100,100,100,0,0,100,0,0,0,0,false
+BOTH_WRONG,100,100,100,100,0,0,100,0,0,1,true

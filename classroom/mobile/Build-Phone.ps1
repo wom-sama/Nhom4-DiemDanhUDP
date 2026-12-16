@@ -10,7 +10,7 @@ function Invoke-JavaLabStep([string]$exe,[string[]]$params){
     & $exe @params
     if($LASTEXITCODE -ne 0){throw "$exe failed ($LASTEXITCODE)"}
 }
-$common=@('src/ltm/Wire.java','src/ltm/Client.java','src/ltm/Form.java','src/ltm/Reject.java','classroom/mobile/KeyActivity.java')
+$common=@('src/main/java/ltm/Wire.java','src/main/java/ltm/Client.java','src/main/java/ltm/Form.java','src/main/java/ltm/Reject.java','classroom/mobile/KeyActivity.java')
 Invoke-JavaLabStep 'javac' (@('-encoding','UTF-8','--release','8','-Xlint:-options','-cp',$api,'-d',"$dest/classes")+$common)
 $list=(Get-ChildItem -File "$dest/classes/ltm/*.class").FullName
 Invoke-JavaLabStep 'java' (@('-Xmx384m','-cp',"$tools/lib/d8.jar",'com.android.tools.r8.D8','--min-api','30','--lib',$api,'--output',"$dest/dex")+$list)

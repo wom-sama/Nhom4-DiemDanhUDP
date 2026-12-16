@@ -1,3 +1,0 @@
-Prepared WAIT80-100-1-1 in 1.54 s. Opening sockets.
-run,size,classes,https_peak,https_total,udp_users,udp_tx,first_start_us,last_start_us,ack_first,ack_any,confirmed,within7300,rows,missing,duplicates,wrong_class,wrong_time,wrong_success,p50_us,p95_us,p99_us,last_us,outcomes,supported_reopened,both_confirmed,both50_us,both95_us,both99_us,last_both_us,first_click_us,last_click_us,decision_outcomes,udp_read,processed,reply_tx,q_drop,q_peak,q_max_us,rcvbuf
-WAIT80-100-1-1,100,1,64,300,100,100,21033,232148,100,100,100,100,100,0,0,0,0,0,168262,238396,241049,241075,{ACK=100},100,100,1434738,2378966,2466904,2467884,123,9562,{SUPPORTED=100},100,100,100,0,7,6651,65536

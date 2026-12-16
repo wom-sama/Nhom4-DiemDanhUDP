@@ -1,4 +1,0 @@
-Synthetic session, now closed
-sid=LTM04
-code=1376
-expires=08:00:30.000

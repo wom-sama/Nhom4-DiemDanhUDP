@@ -1,3 +1,0 @@
-Prepared PAIR80-10000-8-1 in 9.24 s. Opening sockets.
-run,size,classes,https_peak,https_total,udp_users,udp_tx,first_start_us,last_start_us,ack_first,ack_any,confirmed,within7300,rows,missing,duplicates,wrong_class,wrong_time,wrong_success,p50_us,p95_us,p99_us,last_us,outcomes,supported_reopened,both_confirmed,both50_us,both95_us,both99_us,last_both_us,first_click_us,last_click_us,decision_outcomes,udp_read,processed,reply_tx,q_drop,q_peak,q_max_us,rcvbuf
-PAIR80-10000-8-1,10000,100,64,30000,10000,10000,32240,4948148,10000,10000,10000,10000,10000,0,0,0,0,0,1504083,4706150,4913196,4948999,{ACK=10000},10000,10000,18919657,34403707,35751876,36545558,164,552227,{SUPPORTED=10000},10000,10000,10000,0,31,64273,65536

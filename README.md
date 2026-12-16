@@ -1,50 +1,49 @@
-# Nhóm 4 · Ứng dụng điểm danh trực tuyến bằng giao thức UDP
+# Điểm danh qua UDP · Nhóm 4
 
-Lập trình mạng S5. Bản thuyết trình hiện tại dùng **CLASS** trong [classroom](classroom/README.md). Chỉ giảng viên phụ trách và sinh viên có tên trong lớp tương tác với nhau. Không yêu cầu người thứ ba hoặc thiết bị chuyên dụng trong phòng. Đây là nguyên mẫu Java kiểm chứng luồng mạng trên máy cục bộ. Web và giao diện ứng dụng là phác thảo.
+Một sinh viên quét QR, điện thoại gửi gói, server đã ghi giờ nhưng phản hồi biến mất. Khi bấm lại, có mất giờ cũ không? Dự án Java này cho chạy chính tình huống ấy, sau đó thử một điện thoại ở phòng bên vẫn bắt được Wi‑Fi của lớp.
 
-## Theo dõi một lượt điểm danh
+**[Mở đúng hàm khi bảo vệ](docs/Bao-ve-code.md)** · [Mã Java](src/main/java/ltm) · [Ca kiểm thử](src/test/java/ltm) · [Cách đọc kết quả](classroom/README.md)
 
-1. Giảng viên mở buổi theo lịch. Sinh viên đăng nhập, quét QR hoặc nhập mã bốn số. Kênh HTTPS sử dụng HTTP/1.1 qua TLS 1.3 trên TCP. Access token xác định phiên đăng nhập. Check-in ticket chỉ cho phép gửi một lượt trong buổi đã chọn.
-2. Client gửi CHECKIN 62 byte qua UDP. Server kiểm AES-GCM và điều kiện ghi. H2 commit trước khi trả ACK 71 byte. ACK của ứng dụng xác nhận kết quả ghi, chưa xác nhận danh tính người có mặt.
-3. Nếu mất phản hồi, máy tra GET /me. Trong CLASS, khi sổ chưa có giờ, buổi đang mở và còn hạn thì client có thể tự gửi lại chính frame cũ một lần qua POST /deliver. Client rút ngắn lịch chờ nếu sắp hết hạn.
-4. Điện thoại ký nonce. Server kiểm chữ ký, chứng thư và quan sát do nguồn Wi-Fi giả lập ký. Giảng viên xử lý các dòng chưa rõ. Thử lại sau đóng chỉ xét biên nhận có từ trước. Việc chốt sổ đòi hỏi xử lý xong các ngoại lệ.
+## Chạy trên Windows
 
-**[Đọc các phép thử và giới hạn](classroom/REVISION.md)** · [Lớp xử lý](classroom/Classroom.java) · [Kênh mạng](src/ltm/Host.java) · [Ghi sổ](src/ltm/Book.java) · [Client](src/ltm/Client.java) · [Định dạng gói](src/ltm/Wire.java)
+Cần JDK 21 trở lên, có cả `java` và `javac`. Mở PowerShell ở thư mục gốc của dự án. Hai thư viện H2 và ZXing đã kèm [nguồn gốc và mã kiểm tra](NOTICE.md).
 
-## Chạy phần minh họa
+```powershell
+.\Chay-demo.cmd
+.\Chay-demo.cmd wifi
+```
 
-Cần Windows, PowerShell và JDK 21 trở lên với java, javac và keytool cùng bộ. Hai thư viện H2 và ZXing đi kèm được kiểm SHA-256 trước khi biên dịch. Xem [nguồn và giấy phép](NOTICE.md). Thư mục build do chương trình tạo tại máy chạy. Tên, mã, thời điểm, tài khoản và tín hiệu trong các kịch bản đều là dữ liệu thử.
+- **Demo gói tin** chạy LTM04 và LTM05. Tìm hai gói cùng mã băm rút gọn, so giờ trước và sau khi mất ACK. ACK là phản hồi của ứng dụng cho biết kết quả ghi nhận.
+- **Demo Wi‑Fi** chạy sáu lớp giả lập, mỗi lớp 100 sinh viên. Xem `OUTSIDE` để tìm đúng một trường hợp cần đối chiếu và `OUTAGE` để thấy sổ chưa thể chốt. `BOTH_WRONG` cố ý giữ một ca lọt để nhóm trình bày giới hạn.
 
+Hai lệnh khởi động client, server Java và H2 trên loopback rồi kết thúc. Chạy bằng dòng lệnh có thể thêm `--no-pause`. Kết quả mới nằm trong `build/run/classroom/`. Không cần tài khoản trường, máy ảo, mạng trường hoặc tệp `.env`.
 
-Sau khi clone repo, mở [Chay-demo.cmd](Chay-demo.cmd) ngay tại thư mục gốc để biên dịch và chạy trực tiếp. Cửa sổ hiển thị port HTTPS và UDP thực tế, 30 sự kiện mới, thời điểm ghi và kết quả của SV01, SV02. LTM05 có khoảng lặng hơn 7 giây khi cố ý bỏ ba ACK. Đợi dòng `PASS network 20` trước khi sử dụng kết quả. Cửa sổ dừng để đọc. Bấm một phím để đóng. Tệp này chỉ gọi Run-Classroom.ps1 với chế độ demo, sử dụng Windows PowerShell và JDK từ 21.
+## Đi theo một lượt điểm danh
 
-Hoặc mở PowerShell tại thư mục dự án và chạy từng dòng tùy mục đích.
+1. [Giảng viên hiển thị mã buổi](src/main/java/ltm/Admission.java). QR hoặc mã bốn số xác định đợt đang mở. [Java cấp check-in ticket](src/main/java/ltm/Book.java#L525) qua HTTPS cho đúng người và buổi.
+2. [Client](src/main/java/ltm/Client.java#L107) gửi [CHECKIN 62 byte](src/main/java/ltm/Wire.java#L33). [Server](src/main/java/ltm/Host.java#L122) nhận qua UDP, [ghi H2 rồi mới tạo ACK](src/main/java/ltm/Book.java#L775). Gửi lặp trả lại giờ gốc.
+3. [Xác minh lượt](src/main/java/ltm/Classroom.java#L124) bằng chữ ký trên máy và dữ liệu Wi‑Fi mô phỏng. [WifiZone](src/main/java/ltm/WifiZone.java#L33) kiểm vùng sai số so với mặt bằng. [Sổ](src/main/java/ltm/Book.java#L655) tách dòng có mâu thuẫn khỏi dòng đang đợi dữ liệu.
 
-~~~powershell
-.\Chay-demo.cmd --no-pause
-.\classroom\Run-Classroom.ps1 network
-.\classroom\Run-Classroom.ps1 roundtrip
+**Giới hạn.** Có biên nhận và đủ tín hiệu là hai kết quả riêng. Chữ ký xác thực nguồn, không đảm bảo phép đo đúng hoặc người cầm máy là chủ tài khoản. Chưa có khảo sát sóng thật tại trường. Nếu cả nguồn ngừng hoạt động, hệ thống hoãn chốt. Đây là backend và bộ thử, giao diện toàn ứng dụng thuộc phần thiết kế.
+
+## Cấu hình và kiểm thử
+
+```powershell
+# Chạy các bộ kiểm thử độc lập trên máy, không bao gồm Android và tải lớn.
 .\classroom\Run-Classroom.ps1 all
-~~~
 
-- **network** thực hiện đăng nhập, mở LTM04, cấp mã, gửi gói, cố ý bỏ một ACK và một CHECKIN, đối chiếu SV02 rồi chốt. LTM05 thử mất cả ba ACK, gói sai tag và kênh HTTPS dự phòng. Mở [trace đã dùng trên slide](classroom/evidence/trace.csv).
-- **roundtrip** nối hai dịch vụ HTTPS và một kênh UDP cho chính tám lớp từng nhận nhầm người. Chạy ba lượt BASE, LATE và REVIEW. Trong REVIEW, giảng viên đóng buổi rồi mở lại đúng bước xác nhận cho người đã có biên nhận.
-- **all** chạy các bài CLASS thường quy và một lớp 100 người. Không khởi động Android hoặc mặc định chạy 10.000 tài khoản. Muốn xem từng chế độ, xem [hướng dẫn và phạm vi số đo](classroom/README.md).
+# Tùy chọn cho chế độ load. Chỉ tạo một lần, không ghi đè cấu hình riêng.
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+.\classroom\Run-Classroom.ps1 load -People 100 -Nodes 1 -Network RETRY80
+```
 
-Kết quả mới ghi vào build/run/classroom. Thư mục classroom/evidence lưu dữ liệu dùng để đối chiếu bài thuyết trình. Không sao chép chồng lần chạy mới lên bằng chứng cũ. Do dùng mã ngẫu nhiên, mỗi lần sẽ có QR, ticket, dấu gói và thời gian thực khác nhau.
+[.env.example](.env.example) chứa ba giá trị thử tải. Thứ tự ưu tiên từ cao xuống thấp là tham số dòng lệnh, biến môi trường của tiến trình, `.env` rồi mặc định. [.gitignore](.gitignore) loại `.env`, dữ liệu H2, khóa, tệp build và log. Các khóa thử được tạo khi chạy. Không điền mật khẩu thật vào cấu hình này.
 
-## Bản gốc và thí nghiệm riêng
+## Bản đồ thư mục
 
-| Thư mục | Mục đích |
-|---|---|
-| src/ltm, test/ltm | Mã mạng và lưu trữ dùng chung, kiểm hồi quy qua .\Run.ps1 test. |
-| campus | Cung cấp lịch, nguồn danh tính mô phỏng, tiện ích QR và bản dữ liệu gốc 16.674 dòng. Các bài kiểm ở đây tái tạo phương án cũ để so sánh. |
-| classroom | Luồng CLASS dùng mã 4 số hoặc QR, hai khóa của ứng dụng và nguồn dữ liệu Wi-Fi mô phỏng. Điểm bắt đầu của bài hiện hành. |
-| experiment | Phép so UDP với HTTPS dùng lại kết nối ở slide 9. Nhánh đối chứng có dịch vụ riêng, khác với đường /deliver của CLASS. |
-| lib và NOTICE.md | Thư viện H2, giấy phép và xuất xứ. ZXing nằm trong campus. |
+- [src/main/java/ltm](src/main/java/ltm) chứa giao thức, xác thực, API, client và sổ điểm danh.
+- [src/test](src/test) chứa điểm vào demo, kiểm thử, dữ liệu tổng hợp. Có thể biên dịch mã chính riêng.
+- [classroom](classroom) chứa lệnh chạy, thử Android riêng và bảng kết quả gọn.
+- [docs](docs) chứa hướng dẫn đọc code theo câu hỏi. [lib](lib) chứa hai thư viện để chạy ngoại tuyến.
 
-Những lệnh demo đời đầu và các chế độ SAMPLE, FULL, ASSISTED thuộc bộ so sánh. Không dùng các kết quả đó để giới thiệu giao diện hoặc chính sách của CLASS. Mã nguồn và thư viện nằm tại dự án này. Chương trình chỉ tạo tệp biên dịch và kết quả mới trong build. Lặp lại một chế độ ghi đè kết quả thử tạm của chính chế độ đó. Không chạy hai lượt ghi cùng tên cùng lúc.
-
-## Giới hạn
-
-Tài khoản, danh sách và dữ liệu vùng mạng được tạo riêng. Chỉ mở port động trên loopback của máy thử. Không dùng khóa, mật khẩu hoặc hạ tầng trường. Tám trường hợp kiểm được là kết quả có điều kiện. Mẫu vân tay dùng chung từ trước và vùng phủ Wi-Fi gán sai vẫn có thể làm hệ thống nhận nhầm. Không xem lỗi mạng là kết luận vắng. Xem [bảng đối chứng](classroom/evidence/replay.csv) và [kết quả ba lượt truyền](classroom/evidence/revision/roundtrip.csv).
+[Bản lưu thí nghiệm cũ](https://github.com/wom-sama/Nhom4-DiemDanhUDP/tree/edb130bc025a58b3a760deb2c8184639fe2b1729) giữ nhật ký và các phương án lịch sử. Để chỉ lấy phiên bản hiện tại, dùng `git clone --depth 1 https://github.com/wom-sama/Nhom4-DiemDanhUDP.git`.

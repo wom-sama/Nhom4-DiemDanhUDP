@@ -15,9 +15,23 @@ local.properties
 *.idsig
 *.env
 .env.*
+!/.env.example
 *.zip
 *.sqlite*
 *.hprof
 .idea/
 .vscode/
 classroom/evidence/*.png
+# Local test and IDE output
+out/
+target/
+.gradle/
+*.iml
+*.tmp
+hs_err_pid*
+.classpath
+.project
+.settings/
+# Only synthetic summaries belong in the public tree
+*.csv.gz
+!/src/test/resources/ground-truth.csv.gz

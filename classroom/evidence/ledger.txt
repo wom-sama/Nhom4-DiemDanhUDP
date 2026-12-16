@@ -1,5 +1,0 @@
-OK 01  two-role classroom can open from schedule
-OK 02  explicit CLASS policy, without a headcount or a random sample
-OK 03  end of scan never marks absence
-OK 04  cannot lower verification by selecting legacy sample
-PASS ledger 4
