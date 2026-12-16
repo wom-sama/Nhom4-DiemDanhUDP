@@ -223,9 +223,9 @@ final class Book implements AutoCloseable {
     private long timestamp(String sid,String user)throws SQLException{
         return scalar("SELECT recorded FROM receipts WHERE sid=? AND student=?",sid,user);
     }
-    private record Row(String student,long at,boolean picked,String decision,String reason,long room){}
+    private record Row(String student,long at,boolean picked,String decision,String reason,long room,long conflictAt,long evidenceAt){}
     private static final String ROSTER_QUERY="""
-        SELECT r.student,b.recorded,r.picked,r.verdict,r.reason,r.room_at
+        SELECT r.student,b.recorded,r.picked,r.verdict,r.reason,r.room_at,r.conflict_at,r.evidence_at
         FROM roster r LEFT JOIN receipts b ON r.sid=b.sid AND r.student=b.student
         WHERE r.sid=?
         """;
@@ -233,7 +233,7 @@ final class Book implements AutoCloseable {
         long at=rs.getLong(2);
         String decision=rs.getString(4);
         if(decision==null)decision=at==0?"NO_RECORD":"UNCHECKED";
-        return new Row(rs.getString(1),at,rs.getBoolean(3),decision,rs.getString(5),rs.getLong(6));
+        return new Row(rs.getString(1),at,rs.getBoolean(3),decision,rs.getString(5),rs.getLong(6),rs.getLong(7),rs.getLong(8));
     }
     private Row studentRow(String sid,String student)throws SQLException{
         try(var q=prepare(ROSTER_QUERY+" AND r.student=?",sid,student);var rs=q.executeQuery()){
@@ -550,19 +550,26 @@ final class Book implements AutoCloseable {
         long last=scalar("SELECT MAX(ts) FROM history WHERE sid=? AND student=? AND operation='CONFIRM'",l.id,actor);
         long left=l.state.equals("REVIEW")&&r.at>0&&r.decision.equals("UNCHECKED")?Math.max(0,l.retryUntil-now):0;
         var data=new HashMap<>(fields);
-        data.put("conflictAt",""+scalar("SELECT conflict_at FROM roster WHERE sid=? AND student=?",l.id,actor));
-        data.put("evidenceAt",""+scalar("SELECT evidence_at FROM roster WHERE sid=? AND student=?",l.id,actor));
+        data.put("conflictAt",""+r.conflictAt);
+        data.put("evidenceAt",""+r.evidenceAt);
         data.put("lastConfirmedAt",Long.toString(last));
         data.put("retryRemainingMs",Long.toString(left));
         return Map.copyOf(data);
     }
     private Map<String,String> summary(Lesson l)throws SQLException{
         var list=roster(l.id);
-        int receipts=0,rooms=0,supported=0,present=0,absent=0,appeals=0;
+        int receipts=0,rooms=0,supported=0,present=0,absent=0;
+        // PENDING also covers device changes and evidence conflicts. Count only unresolved appeals.
+        long appeals=scalar("""
+            SELECT COUNT(DISTINCT h.student) FROM history h
+            JOIN roster r ON r.sid=h.sid AND r.student=h.student
+            WHERE h.sid=? AND h.operation='APPEAL' AND r.verdict='PENDING'
+              AND NOT EXISTS (SELECT 1 FROM history d WHERE d.sid=h.sid AND d.student=h.student
+                  AND d.seq>h.seq AND d.operation IN ('ABSENT','MANUAL','DIRECT','VERIFIED'))
+            """,l.id);
         for(var row:list){
             if(row.at>0)receipts++;if(row.room>0)rooms++;
             if(row.decision.equals("SUPPORTED"))supported++;
-            if(row.decision.equals("PENDING"))appeals++;
             if(row.decision.equals("ABSENT"))absent++;
             else if(resolved(row))present++;
         }
@@ -597,7 +604,7 @@ final class Book implements AutoCloseable {
         for(var item:choices.entrySet()){
             String id=item.getKey(),decision=item.getValue();
             var r=studentRow(l.id,id);
-            need(r.decision.equals("UNCHECKED")||r.decision.equals("NO_RECORD"),409);
+            need(r.conflictAt==0&&(r.decision.equals("UNCHECKED")||r.decision.equals("NO_RECORD")),409);
             review(find(l.id,now),"review",actor,token,Map.of("student",id,"decision",decision,
                     "seen",decision.equals("ABSENT")?"no":"yes","reason",f.get("reason"),"pin","","version",version(l.id)),now);
         }

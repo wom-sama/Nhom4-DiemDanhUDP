@@ -13,7 +13,7 @@ PASS 12 90 s inclusive
 PASS 13 90 s plus one ms requires the teacher
 PASS 14 three lost packets: automatic HTTPS recovery
 PASS 15 receipt is not proof of attendance
-Local elapsed 1120 ms
+Local elapsed 1055 ms
 PASS 16 two seconds left: bounded retries
 PASS 17 fallback returns verified receipt
 PASS 18 exactly one HTTPS entry
@@ -31,4 +31,9 @@ PASS 29 frame accepted into the queue
 PASS 30 busy writer: return 503 and leave open
 PASS 31 ACK after the barrier timeout
 PASS 32 receipt kept when close is retried
-PASS review 32
+PASS 33 a risk is not a student appeal
+PASS 34 one genuine open appeal
+PASS 35 appeal resolved, two other exceptions remain
+PASS 36 signed conflict requires an individual decision
+PASS 37 the rejected batch leaves the other receipt untouched
+PASS review 37

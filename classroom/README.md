@@ -27,12 +27,12 @@ Import-Csv .\build\run\classroom\trace.csv | Select-Object seq,actor,operation,r
 .\classroom\Run-Classroom.ps1 all
 ~~~
 
-all gọi lần lượt các chế độ bên dưới. Có 412 điều kiện kiểm từ ledger đến term, kèm một phép tải 100 người mặc định. Số điều kiện kiểm bao gồm đối chứng có chủ ý cho thấy giới hạn. Dòng PASS cho biết chương trình trả đúng kết quả mong đợi của phép thử, kể cả khi phép thử mong đợi nhìn thấy một điểm yếu.
+all gọi lần lượt các chế độ bên dưới. Có 417 điều kiện kiểm từ ledger đến term, kèm một phép tải 100 người mặc định. Số điều kiện kiểm bao gồm đối chứng có chủ ý cho thấy giới hạn. Dòng PASS cho biết chương trình trả đúng kết quả mong đợi của phép thử, kể cả khi phép thử mong đợi nhìn thấy một điểm yếu.
 
 | Chế độ | Số kiểm | Điều đọc được |
 |---|---:|---|
 | ledger | 4 | Mở CLASS từ lịch, chặn chuyển sang kiểm mẫu và không quy vắng lúc ngừng nhận. |
-| review | 32 | Mâu thuẫn vùng, mốc thời gian, dự phòng, điều tiết và đóng khi luồng ghi đang bận. |
+| review | 37 | Mâu thuẫn vùng, mốc thời gian, dự phòng, điều tiết và đóng khi luồng ghi đang bận. |
 | proof | 50 | Khóa đăng nhập, ký mỗi lượt, truy vấn mạng, đồng thời và đóng sổ. |
 | boundary | 18 | Khu vực dùng chung, đổi máy, ràng buộc và thu hồi. |
 | teaching | 33 | Lịch, danh sách, QR/mã 4 số, thêm SV107, trường hợp phản ánh và chốt. |

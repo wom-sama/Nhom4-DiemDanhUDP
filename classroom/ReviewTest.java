@@ -121,12 +121,42 @@ public final class ReviewTest {
                 &&f.get(A,S,"me").get("at").equals(""+f.t.now));
         }
     }
+    static void reasons(boolean checkBatch)throws Exception{
+        try(var f=new ClassFixture(3)){
+            String qr=f.open(S,List.of(A,B,C));
+            for(String id:List.of(A,B,C))f.record(id,S,qr);
+            // Two signed contradictions, one of them followed by a match.
+            for(String id:List.of(A,B)){
+                f.associate(id,"B204",f.t.now);prove(f,id);
+            }
+            f.t.now++;
+            f.associate(A,AREA,f.t.now);prove(f,A);
+            f.teach(S,"close",Map.of());
+            if(checkBatch){
+                var batch=Map.of("version",f.version(S),"confirm",S,"direct",C+","+B,"manual","",
+                    "absent","","reason","Direct checks");
+                ok("signed conflict requires an individual decision",code(()->f.teach(S,"batch",batch))==409);
+                ok("the rejected batch leaves the other receipt untouched",
+                    f.get(C,S,"me").get("decision").equals("UNCHECKED"));
+            }else{
+                var first=f.get(GV,S,"summary");
+                ok("a risk is not a student appeal",first.get("appeals").equals("0")&&first.get("pending").equals("3"));
+                f.post(C,S,"appeal",Map.of());
+                ok("one genuine open appeal",f.get(GV,S,"summary").get("appeals").equals("1"));
+                f.decide(S,C,"DIRECT","Confirmed in person");
+                var last=f.get(GV,S,"summary");
+                ok("appeal resolved, two other exceptions remain",last.get("appeals").equals("0")&&last.get("pending").equals("2"));
+            }
+        }
+    }
     public static void main(String[] args)throws Exception{
         if(args.length==0||args[0].equals("later"))later();
         if(args.length==0||args[0].equals("boundary"))boundary();
         if(args.length==0||args[0].equals("fallback"))fallback();
         if(args.length==0||args[0].equals("pacing"))pacing();
         if(args.length==0||args[0].equals("fence"))fence();
+        if(args.length==0||args[0].equals("appeals"))reasons(false);
+        if(args.length==0||args[0].equals("batch"))reasons(true);
         System.out.println("PASS review "+passed);
     }
 }

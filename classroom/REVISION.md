@@ -9,9 +9,13 @@
 - **Có đủ bằng chứng ban đầu?** Nonce tối đa 15 giây. Server xác minh chữ ký sử dụng khóa thiết bị và câu trả lời có chữ ký từ nguồn mạng. Chỉ dùng quan sát không sớm hơn biên nhận, không đến từ tương lai và mới tối đa 5 giây. Nguồn trống, vùng chung hoặc chữ ký không tin cậy vẫn chờ. Quan sát tin cậy ở đúng một vùng khác ghi dấu mâu thuẫn. Lần sau khớp vẫn phải đối chiếu. Sau 90 giây từ biên nhận, kể cả khi hai tín hiệu vừa khớp, cũng phải đối chiếu. Chính xác 90 giây được xử lý tự động nếu đủ các điều kiện khác. Đây là ngưỡng lab. Mạng chậm hoặc người khuyết tật cần thêm thời gian có thể làm tăng số ca cần trợ giúp.
 - **Ai được chốt?** Giảng viên phụ trách xem từng dòng ngoại lệ. Dòng PENDING hoặc chưa xử lý chặn FINAL. Đóng buổi chuyển sang REVIEW. Chỉ được mở /retry một lần trong 120 giây đầu sau đóng, với cửa sổ 60 giây cho những dòng đã nhận giờ và chưa kết luận. Không nhận CHECKIN mới, không xóa giờ, không tự tính vắng.
 
+### Hai số trên bảng tổng hợp
+
+pending là số học viên chưa có kết luận. appeals chỉ tính người đã gửi phản ánh và còn chờ giải quyết. Dòng bị giữ do thiết bị hoặc vùng mạng không tự làm tăng số phản ánh. Nếu đã có mâu thuẫn vùng được ký, không thể dùng /batch để bỏ qua việc kiểm tra riêng, kể cả trước khi sinh viên thử lại. Một dòng bị từ chối thì các thay đổi khác trong lô cũng được hoàn tác.
+
 ## Dựng lại tám tình huống
 
-[Chi tiết từng lượt](evidence/revision/roundtrip-users.csv) · [Ba loạt theo lớp](evidence/revision/roundtrip.csv) · [32 kiểm tra riêng](evidence/revision/review.txt)
+[Chi tiết từng lượt](evidence/revision/roundtrip-users.csv) · [Ba loạt theo lớp](evidence/revision/roundtrip.csv) · [37 kiểm tra riêng](evidence/revision/review.txt)
 
 Cùng 794 trường hợp qua hai chặng HTTPS và UDP trên loopback. Mỗi loạt có 786 trường hợp hợp lệ và tám ca hộ có tín hiệu thiếu. Tám ca gồm bốn thiết bị đúng vùng nhưng không ký được và bốn thiết bị ký được nhưng ở ngoài vùng. Đây là ba lần dựng lại cùng tập, không phải ba mẫu người độc lập.
 
