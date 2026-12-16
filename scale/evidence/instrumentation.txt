@@ -1,0 +1,6 @@
+JDK 25.0.1
+-XX:StartFlightRecording=settings=profile,filename=profile.jfr,maxsize=32m
+jfr print --stack-depth 30 --events jdk.ExecutionSample,jdk.NativeMethodSample,jdk.JavaMonitorEnter profile.jfr
+READY-10000-1-single-0 (diagnostic only)
+run,size,classes,https_peak,https_total,udp_users,udp_tx,first_start_us,last_start_us,ack_first,ack_any,confirmed,within7300,rows,missing,duplicates,wrong_class,wrong_time,wrong_success,p50_us,p95_us,p99_us,last_us,outcomes
+READY-10000-1-single-0,10000,100,64,8117,10000,28818,619,399697,262,1883,1883,1883,1883,8117,0,0,0,0,3249574,5296650,5423394,25111893,{ACK=1883| NEEDS_REVIEW=8117}

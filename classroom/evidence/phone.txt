@@ -1,0 +1,13 @@
+OK 01  test APK installed on a disposable API 30 emulator
+OK 02  AndroidKeyStore returns distinct opaque keys
+OK 03  without prompt signing fails
+OK 04  public keys are not interchangeable
+OK 05  Android client received server ACK before local confirmation
+OK 06  one UDP exchange from Android
+OK 07  ACK alone leaves a row unconfirmed
+OK 08  unregistered synthetic finger rejected
+OK 09  signed with Android BiometricPrompt and accepted by Java
+OK 10  second signing operation requires authentication again
+OK 11  one supported row and zero pending after confirmation
+OK 12  teacher finalized the one-row lesson
+PASS Android + Java 12

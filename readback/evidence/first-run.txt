@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: after GET after an uncertain write
+	at ltm.Demo.ensure(Demo.java:15)
+	at ltm.ReadbackTest.check(ReadbackTest.java:15)
+	at ltm.ReadbackTest.exercise(ReadbackTest.java:80)
+	at ltm.ReadbackTest.main(ReadbackTest.java:109)

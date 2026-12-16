@@ -1,0 +1,21 @@
+OK 01  server clock bounds QR to 30 seconds
+OK 02  real QR payload encoded and decoded
+OK 03  ticket expires at 10 seconds
+OK 04  first ACK lost and original timestamp recovered by identical retransmission
+OK 05  two valid simulated signals over real HTTPS
+OK 06  lost first request means no earlier commit
+OK 07  outside class remains pending
+OK 08  only SV02 appears in exception list
+OK 09  cannot close on two receipts alone
+OK 10  student cannot make a teacher decision
+OK 11  same recorded times for two different attendance outcomes
+OK 12  exactly two rows in class export
+OK 13  three missing ACKs reconcile via authenticated GET /me
+OK 14  no ACK on changed tag and no row
+OK 15  controlled UDP loss followed by explicit lookup
+OK 16  HTTPS transport for the same 62-byte message
+OK 17  HTTPS retries cannot change a receipt
+OK 18  expired QR rejected
+OK 19  old ticket outside duplicate grace
+OK 20  no duplicates after all retries
+PASS network 20

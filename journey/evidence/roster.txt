@@ -1,0 +1,16 @@
+OK 01  unapproved student cannot open the roll
+OK 02  unapproved change cannot publish the active slot on a schedule
+OK 03  approved student now has access
+OK 04  removal is a proposal only
+OK 05  the roster does not support deletion by refresh
+OK 06  actual roll still holds the student
+OK 07  home reads the approved roll
+OK 08  the schedule retains a confirmed lesson
+OK 09  outside home remains empty
+OK 10  outside schedule remains empty
+OK 11  different owner cannot open
+OK 12  approved student can still submit
+OK 13  history retains method and time for added student
+OK 14  outside history is empty
+OK 15  other instructor cannot export
+PASS roster 15

@@ -1,0 +1,108 @@
+OK 01  old account token after key change
+OK 02  only the teacher's term
+OK 03  all four scheduled lessons
+OK 04  J401 starts with 106
+OK 05  J401 preview one addition
+OK 06  J401 before approval
+OK 07  J401 approved participant retains access
+OK 08  J401 another teacher
+OK 09  J401 filter by ID
+OK 10  J401 QR decoded
+OK 11  TWO_ERRORS responses and room decisions for every participant
+OK 12  J401 106 receipts and 106 room observations
+OK 13  J401 matched identities
+OK 14  J401 premature final
+OK 15  J401 reject invalid mixed request
+OK 16  J401 failed batch kept the exact state
+TRACE J401 mode=ASSISTED matches=105 selected=SV106,SV107,SV20,SV49,SV68 additional=0
+OK 17  TWO_ERRORS every ID occurs once
+OK 18  TWO_ERRORS direct or manual, supported, absent
+OK 19  TWO_ERRORS no downgrade of the inspection rule
+OK 20  TWO_ERRORS durable final result
+OK 21  J401 no roster to student
+OK 22  J401 lost ACK still has a time
+OK 23  J401 clock of the decision differs
+OK 24  J401 other transport
+OK 25  TWO_ERRORS fault model
+OK 26  J402 starts with 106
+OK 27  J402 preview one addition
+OK 28  J402 before approval
+OK 29  J402 approved participant retains access
+OK 30  J402 another teacher
+OK 31  J402 filter by ID
+OK 32  J402 QR decoded
+OK 33  LATE_APPEAL responses and room decisions for every participant
+OK 34  J402 106 receipts and 106 room observations
+OK 35  J402 matched identities
+OK 36  J402 premature final
+OK 37  J402 reject invalid mixed request
+OK 38  J402 failed batch kept the exact state
+OK 39  prior state explicitly supported
+OK 40  stale version after late appeal
+OK 41  pending appeal prevents final
+TRACE J402 mode=ASSISTED matches=105 selected=SV106,SV107,SV66,SV7,SV72 additional=1
+OK 42  LATE_APPEAL every ID occurs once
+OK 43  LATE_APPEAL direct or manual, supported, absent
+OK 44  LATE_APPEAL no downgrade of the inspection rule
+OK 45  LATE_APPEAL durable final result
+OK 46  J402 no roster to student
+OK 47  J402 lost ACK still has a time
+OK 48  J402 clock of the decision differs
+OK 49  J402 other transport
+OK 50  LATE_APPEAL fault model
+OK 51  J403 starts with 106
+OK 52  J403 preview one addition
+OK 53  J403 before approval
+OK 54  J403 approved participant retains access
+OK 55  J403 another teacher
+OK 56  J403 filter by ID
+OK 57  J403 QR decoded
+OK 58  UNTRUSTED responses and room decisions for every participant
+OK 59  J403 106 receipts and 106 room observations
+OK 60  J403 matched identities
+OK 61  J403 premature final
+OK 62  J403 reject invalid mixed request
+OK 63  J403 failed batch kept the exact state
+TRACE J403 mode=FULL matches=105 selected=SV1,SV10,SV100,SV101,SV102,SV103,SV104,SV105,SV106,SV107,SV11,SV12,SV13,SV14,SV15,SV16,SV17,SV18,SV19,SV2,SV20,SV21,SV22,SV23,SV24,SV25,SV26,SV27,SV28,SV29,SV3,SV30,SV31,SV32,SV33,SV34,SV35,SV36,SV37,SV38,SV39,SV4,SV40,SV41,SV42,SV43,SV44,SV45,SV46,SV47,SV48,SV49,SV5,SV50,SV51,SV52,SV53,SV54,SV55,SV56,SV57,SV58,SV59,SV6,SV60,SV61,SV62,SV63,SV64,SV65,SV66,SV67,SV68,SV69,SV7,SV70,SV71,SV72,SV73,SV74,SV75,SV76,SV77,SV78,SV79,SV8,SV80,SV81,SV82,SV83,SV84,SV85,SV86,SV87,SV88,SV89,SV9,SV90,SV91,SV92,SV93,SV94,SV95,SV96,SV97,SV98,SV99 additional=0
+OK 64  UNTRUSTED every ID occurs once
+OK 65  UNTRUSTED direct or manual, supported, absent
+OK 66  UNTRUSTED no downgrade of the inspection rule
+OK 67  UNTRUSTED durable final result
+OK 68  J403 no roster to student
+OK 69  J403 lost ACK still has a time
+OK 70  J403 clock of the decision differs
+OK 71  J403 other transport
+OK 72  UNTRUSTED fault model
+OK 73  J404 starts with 106
+OK 74  J404 preview one addition
+OK 75  J404 before approval
+OK 76  J404 approved participant retains access
+OK 77  J404 another teacher
+OK 78  J404 filter by ID
+OK 79  J404 QR decoded
+OK 80  CARD_REQUIRED responses and room decisions for every participant
+OK 81  J404 106 receipts and 106 room observations
+OK 82  J404 matched identities
+OK 83  J404 premature final
+OK 84  J404 reject invalid mixed request
+OK 85  J404 failed batch kept the exact state
+TRACE J404 mode=ASSISTED matches=105 selected=SV106,SV107,SV36,SV84,SV99 additional=0
+OK 86  CARD_REQUIRED every ID occurs once
+OK 87  CARD_REQUIRED direct or manual, supported, absent
+OK 88  CARD_REQUIRED no downgrade of the inspection rule
+OK 89  CARD_REQUIRED durable final result
+OK 90  J404 no roster to student
+OK 91  J404 lost ACK still has a time
+OK 92  J404 clock of the decision differs
+OK 93  J404 other transport
+OK 94  CARD_REQUIRED fault model
+OK 95  all four histories after restart
+OK 96  TWO_ERRORS identical original CSV after restart
+OK 97  LATE_APPEAL identical original CSV after restart
+OK 98  UNTRUSTED identical original CSV after restart
+OK 99  CARD_REQUIRED identical original CSV after restart
+OK 100  approved addition retained after directory reload
+OK 101  private history remains private
+OK 102  no other teacher
+OK 103  all 428 individual history rows and timestamps match after restart
+PASS journey 103

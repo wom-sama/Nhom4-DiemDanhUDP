@@ -1,0 +1,10 @@
+# Keep checksummed inputs and historical measurements byte-identical.
+* -text
+*.jar binary
+*.gz binary
+*.png binary
+*.java text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.cmd text eol=crlf

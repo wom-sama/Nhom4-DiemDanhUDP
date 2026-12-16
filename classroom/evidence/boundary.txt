@@ -1,0 +1,19 @@
+OK 01  known overlapping coverage is inconclusive
+OK 02  unmapped AP ignored
+OK 03  moving to a mapped AP allows self-resolution
+OK 04  slow data source has a bounded wait
+OK 05  lookup failure keeps receipt
+OK 06  retry signed response before expiration
+OK 07  different per-use key after simulated OS invalidation cannot self-enroll
+OK 08  trusted rebind requires a changed login credential
+OK 09  old device association is unusable after MOVE
+OK 10  no duplicate network certificate across accounts
+OK 11  fresh nonce after trusted rebinding
+OK 12  old per-use key rejected after rebind
+OK 13  old network evidence does not migrate
+OK 14  new binding needs both factors
+OK 15  honest user in overlapping coverage is also held
+OK 16  shared biometric cannot override overlap
+OK 17  only ambiguous pair needs manual help
+OK 18  owner still has to resolve the two rows
+PASS boundary 18

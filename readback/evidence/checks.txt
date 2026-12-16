@@ -1,0 +1,24 @@
+OK 1 after HTTPS timeout at the injected gate
+OK 2 after GET after an uncertain write
+OK 3 after inspect returns fresh data
+OK 4 after never retries POST
+OK 5 after no access for another teacher (403)
+OK 6 can see committed manual decision
+OK 7 replaying stale version is rejected (409)
+OK 8 after delayed request outcome
+OK 9 after final decision
+OK 10 after exactly one decision
+OK 11 after final state after another read
+OK 12 after unavailable server stays unknown
+OK 13 before HTTPS timeout at the injected gate
+OK 14 before GET after an uncertain write
+OK 15 before inspect returns fresh data
+OK 16 before never retries POST
+OK 17 before no access for another teacher (403)
+OK 18 original write is still in flight
+OK 19 before delayed request outcome
+OK 20 before final decision
+OK 21 before exactly one decision
+OK 22 before final state after another read
+OK 23 before unavailable server stays unknown
+PASS 23 readback

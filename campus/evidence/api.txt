@@ -1,0 +1,47 @@
+OK 01  A02 subject cannot be changed
+OK 02  A03 no self-service replacement signature
+OK 03  A02 login assertion cannot change the enrolled key
+OK 04  role is never accepted from the handset
+OK 05  A03 key bound to another account
+OK 06  A02 registered subject signs challenge
+OK 07  A03 previous session revoked
+OK 08  A03 in-flight datagram from lost device rejected
+OK 09  A03 no replay
+OK 10  A03 old device still rejected
+OK 11  A02 exclusive assertion deadline
+OK 12  no password fallback for federated-only account
+OK 13  A02 external identity keeps local course
+OK 14  A03 old bearer blocked immediately
+OK 15  A03 former PIN invalid after key replacement
+OK 16  A03 retired ticket cannot read even in grace
+OK 17  A03 original timestamp retained
+OK 18  A03 new session completes review without second record
+OK 19  B08 projection allowlist
+OK 20  B08 projection denied to student
+OK 21  B08 projection denied to another teacher
+OK 22  C01 ZXing authentic raster decode
+OK 23  C01 malformed class
+OK 24  C01 student missing from class
+OK 25  C02 wrong manual code
+OK 26  C02 wrong manual code
+OK 27  C02 wrong manual code
+OK 28  C02 fourth attempt limited
+OK 29  A01 wrong owner for HTTPS alternative
+OK 30  A01 web fallback returns an AEAD-protected ACK
+OK 31  A01 original UDP retry reads same row
+OK 32  C02 change on 30-second boundary
+OK 33  C01 no old QR
+OK 34  C08 method and channel tracked separately
+OK 35  C08 backup code goes through UDP too
+OK 36  B03 teacher cannot remove a row
+OK 37  B03 stale version
+OK 38  B03 list frozen in REVIEW
+OK 39  C01 no QR past close
+OK 40  D01 wrong evidence rolls back whole batch
+OK 41  D01 no partial audit
+OK 42  D01 no implicit presence when skipped
+OK 43  D01 duplicate choice
+OK 44  D01 no duplicate batch
+OK 45  D03 each number has a denominator
+OK 46  C08 direct and manual clocks remain separate
+PASS api 46

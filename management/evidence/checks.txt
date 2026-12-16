@@ -1,0 +1,118 @@
+OK 1 QR carries only session and classroom code
+OK 2 QR with web link refused (INPUT)
+OK 3 QR for another session (INPUT)
+OK 4 roster preview computes two directions
+OK 5 duplicate import (INPUT)
+OK 6 invalid import (INPUT)
+OK 7 another class cannot publish (FORBIDDEN)
+OK 8 student cannot publish (FORBIDDEN)
+OK 9 duplicate on roster rejected (INPUT)
+OK 10 manual cannot invent a UDP time (INPUT)
+OK 11 S5 initial counters
+OK 12 duplicate round ID rejected (DUPLICATE)
+OK 13 cross-class read (FORBIDDEN)
+OK 14 student can only read self (FORBIDDEN)
+OK 15 student cannot see dashboard (FORBIDDEN)
+OK 16 reviewer cannot export roster (FORBIDDEN)
+OK 17 reviewer cannot read without assigned proposal (FORBIDDEN)
+OK 18 redo cannot silently drop students (ROSTER)
+OK 19 staging another round leaves the active edition untouched
+OK 20 S5 v1 SV07 VERIFIED | unmodified UDP time
+OK 21 S5 v1 SV08 ABSENT | unmodified UDP time
+OK 22 empty reason (REASON)
+OK 23 owner cannot approve (FORBIDDEN)
+OK 24 unassigned reviewer (FORBIDDEN)
+OK 25 decline preserves previous result
+OK 26 S5 preview difference, missing/changed time and decisions are distinct
+OK 27 wrong reviewer cannot read diff (FORBIDDEN)
+OK 28 repeating approval has no effect (CONFLICT)
+OK 29 S5 v2 SV07 ABSENT | unmodified UDP time
+OK 30 S5 v2 SV08 ABSENT | unmodified UDP time
+OK 31 stale version cannot undo (CONFLICT)
+OK 32 unknown future edition (INPUT)
+OK 33 concurrent approvals create one new edition
+OK 34 S5 v3 SV07 VERIFIED | unmodified UDP time
+OK 35 S5 v3 SV08 ABSENT | unmodified UDP time
+OK 36 student sees restored record
+OK 37 non-member cannot appeal (FORBIDDEN)
+OK 38 appeal must use current edition (CONFLICT)
+OK 39 open issue cannot be duplicated (DUPLICATE)
+OK 40 dashboard counts one open case
+OK 41 an outstanding appeal blocks changing the whole round (PENDING)
+OK 42 student cannot propose a verdict (FORBIDDEN)
+OK 43 no receipt for a direct decision (INPUT)
+OK 44 one verdict changes and no UDP time changes
+OK 45 old proposal invalidated by correction (CONFLICT)
+OK 46 S5 v4 SV07 VERIFIED | unmodified UDP time
+OK 47 S5 v4 SV08 MANUAL | unmodified UDP time
+OK 48 S5 two rounds count once after adjudication
+OK 49 student sees own response
+OK 50 other student's reply remains private (FORBIDDEN)
+OK 51 reasoned closure without changing result
+OK 52 audit available to owner
+OK 53 student cannot inspect class audit (FORBIDDEN)
+OK 54 S5 H2 reopened, same current edition
+OK 55 S5 originals and correction survive close/reopen
+OK 56 another class cannot publish (FORBIDDEN)
+OK 57 student cannot publish (FORBIDDEN)
+OK 58 duplicate on roster rejected (INPUT)
+OK 59 manual cannot invent a UDP time (INPUT)
+OK 60 S6 initial counters
+OK 61 duplicate round ID rejected (DUPLICATE)
+OK 62 cross-class read (FORBIDDEN)
+OK 63 student can only read self (FORBIDDEN)
+OK 64 student cannot see dashboard (FORBIDDEN)
+OK 65 reviewer cannot export roster (FORBIDDEN)
+OK 66 reviewer cannot read without assigned proposal (FORBIDDEN)
+OK 67 redo cannot silently drop students (ROSTER)
+OK 68 staging another round leaves the active edition untouched
+OK 69 S6 v1 SV07 VERIFIED | unmodified UDP time
+OK 70 S6 v1 SV08 ABSENT | unmodified UDP time
+OK 71 empty reason (REASON)
+OK 72 owner cannot approve (FORBIDDEN)
+OK 73 unassigned reviewer (FORBIDDEN)
+OK 74 decline preserves previous result
+OK 75 S6 preview difference, missing/changed time and decisions are distinct
+OK 76 wrong reviewer cannot read diff (FORBIDDEN)
+OK 77 repeating approval has no effect (CONFLICT)
+OK 78 S6 v2 SV07 ABSENT | unmodified UDP time
+OK 79 S6 v2 SV08 ABSENT | unmodified UDP time
+OK 80 stale version cannot undo (CONFLICT)
+OK 81 unknown future edition (INPUT)
+OK 82 concurrent approvals create one new edition
+OK 83 S6 v3 SV07 VERIFIED | unmodified UDP time
+OK 84 S6 v3 SV08 ABSENT | unmodified UDP time
+OK 85 student sees restored record
+OK 86 non-member cannot appeal (FORBIDDEN)
+OK 87 appeal must use current edition (CONFLICT)
+OK 88 open issue cannot be duplicated (DUPLICATE)
+OK 89 dashboard counts one open case
+OK 90 an outstanding appeal blocks changing the whole round (PENDING)
+OK 91 student cannot propose a verdict (FORBIDDEN)
+OK 92 no receipt for a direct decision (INPUT)
+OK 93 one verdict changes and no UDP time changes
+OK 94 old proposal invalidated by correction (CONFLICT)
+OK 95 S6 v4 SV07 VERIFIED | unmodified UDP time
+OK 96 S6 v4 SV08 MANUAL | unmodified UDP time
+OK 97 S6 two rounds count once after adjudication
+OK 98 student sees own response
+OK 99 other student's reply remains private (FORBIDDEN)
+OK 100 reasoned closure without changing result
+OK 101 audit available to owner
+OK 102 student cannot inspect class audit (FORBIDDEN)
+OK 103 S6 H2 reopened, same current edition
+OK 104 S6 originals and correction survive close/reopen
+OK 105 classes remain separate
+OK 106 cross-class restore denied (FORBIDDEN)
+OK 107 nonmember same user name on other course (FORBIDDEN)
+OK 108 unresolved records do not count as present or absent
+OK 109 term overview counts each effective lesson once
+OK 110 other term remains unchanged
+OK 111 unassigned term denied (FORBIDDEN)
+OK 112 can preserve a full 150-seat pilot
+OK 113 reject 151 rows (INPUT)
+OK 114 150-row roster diff
+OK 115 reject unapproved course decision (INPUT)
+OK 116 last authentic pilot student in scope
+OK 117 no history for nonmember (FORBIDDEN)
+PASS 117 management

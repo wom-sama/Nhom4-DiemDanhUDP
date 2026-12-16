@@ -1,0 +1,9 @@
+08:00:00   LTM04 / OPEN / S5 / 2 students / classroom clock UTC+07
+08:09:56   Two short-lived grants, clipped at 08:10:00
+08:09:59   SV01 loses ACK after COMMIT. SV02 loses CHECKIN before server.
+08:10:00   SV01 ALREADY_RECORDED / 08:09:59.000, SV02 CLOSED / no receipt
+08:10:02   1 receipt, 2 people counted. REVIEW / FULL
+08:10:14   SV01 VERIFIED after a simulated in-person check
+08:10:15   SV02 PENDING
+08:10:28   SV02 MANUAL after simulated card inspection, no UDP time
+08:10:30   FINAL / 2 confirmed / 1 UDP receipt

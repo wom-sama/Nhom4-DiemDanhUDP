@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.s5.ltmprobe">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="30"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:debuggable="true" android:testOnly="true" android:usesCleartextTraffic="false"
+                 android:allowBackup="false" android:label="LTM S5 test"/>
+    <instrumentation android:name="ltm.Probe" android:targetPackage="vn.s5.ltmprobe"/>
+</manifest>

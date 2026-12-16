@@ -1,0 +1,9 @@
+JVM=25.0.1
+max_heap_bytes=201326592
+n_first_measured=300
+n_duplicate_measured=30
+first_p50_us=124334
+first_p95_us=217659
+first_max_us=263926
+replay_p95_us=260918
+db_closed_bytes_including_warmup=131072

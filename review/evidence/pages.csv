@@ -1,0 +1,3 @@
+page,events,continues,first_operation,last_operation
+1,100,true,FINAL,VERIFIED
+2,11,false,VERIFIED,OPEN

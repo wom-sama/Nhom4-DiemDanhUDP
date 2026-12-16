@@ -1,0 +1,7 @@
+seq	lesson	revision	actor	action	note	time
+1	B08	1	gv5	INITIAL DD81	Nhận từ sổ đã chốt	2026-12-16 00:10:41.66388+07
+2	B08	1	gv5	STAGE DD82	Nhận từ sổ đã chốt	2026-12-16 00:10:41.696917+07
+3	B08	1	gv5	REQUEST 1 ROUND DD82	Chọn đợt cuối	2026-12-16 00:10:41.708433+07
+4	B08	2	rv5	APPROVE 1	Đã đối chiếu nguồn trong phòng thử	2026-12-16 00:10:41.713435+07
+5	B08	2	gv5	REQUEST 2 RESTORE 1	Khôi phục đợt đầu	2026-12-16 00:10:41.716949+07
+6	B08	3	rv5	APPROVE 2	Đã đối chiếu nguồn trong phòng thử	2026-12-16 00:10:41.718953+07

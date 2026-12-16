@@ -1,0 +1,40 @@
+OK 01  A05 no open class before teacher starts
+OK 02  A07 terms scoped to teacher
+OK 03  A06 teacher's own calendar only
+OK 04  A06 cannot begin another teacher's class
+OK 05  A06 cannot start next semester
+OK 06  B01 cannot submit arbitrary names through legacy path
+OK 07  B01 roster comes from server snapshot
+OK 08  A05 deep link to single class
+OK 09  A05 no roster leakage
+OK 10  A05 selection required if more than one
+OK 11  B03 preview before add
+OK 12  B03 stale preview
+OK 13  B03 no silent deletion
+OK 14  B03 visible only after approval
+OK 15  B03 no unapproved raw extension
+OK 16  B04 name without diacritics
+OK 17  B04 student ID
+OK 18  B04 class group
+OK 19  B04 student cannot search classmates
+OK 20  C01 QR through TLS to real UDP
+OK 21  A01 HTTPS fallback after granting ticket
+OK 22  C07 absences count only final own records
+OK 23  C08 history contains method and server time
+OK 24  C07 no other user parameter
+OK 25  B05 lists own final lessons only
+OK 26  wrong session
+OK 27  wrong account
+OK 28  wrong room key
+OK 29  wrong device signature
+OK 30  two accepted signatures produce only ROOM
+OK 31  room nonce spent
+OK 32  deadline for proof
+OK 33  old session inactive
+OK 34  nonce bound to original token
+OK 35  room evidence after close
+OK 36  change invalidates prior room signal before FINAL
+OK 37  new nonce supersedes previous request
+OK 38  six simultaneous submissions, one accepted
+OK 39  one room event after race
+PASS network 39

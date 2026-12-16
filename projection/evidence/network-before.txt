@@ -1,0 +1,9 @@
+PASS policy 22
+PASS api 46
+Exception in thread "main" com.google.zxing.NotFoundException
+OK 14  B03 visible only after approval
+OK 15  B03 no unapproved raw extension
+OK 16  B04 name without diacritics
+OK 17  B04 student ID
+OK 18  B04 class group
+OK 19  B04 student cannot search classmates

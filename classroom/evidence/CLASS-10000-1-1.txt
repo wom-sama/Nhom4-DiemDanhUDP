@@ -1,0 +1,3 @@
+Prepared CLASS-10000-1-1 in 6.00 s. Opening sockets.
+run,size,classes,https_peak,https_total,udp_users,udp_tx,first_start_us,last_start_us,ack_first,ack_any,confirmed,within7300,rows,missing,duplicates,wrong_class,wrong_time,wrong_success,p50_us,p95_us,p99_us,last_us,outcomes,supported_reopened,both_confirmed,both50_us,both95_us,both99_us,last_both_us,first_click_us,last_click_us,decision_outcomes,udp_read,processed,reply_tx,q_drop,q_peak,q_max_us,rcvbuf
+CLASS-10000-1-1,10000,100,64,30000,10000,10000,43649,5750469,10000,10000,10000,10000,10000,0,0,0,0,0,3872384,5612157,5721333,5753305,{ACK=10000},10000,10000,12261977,18001512,18519067,18630060,465,342508,{SUPPORTED=10000},10000,10000,10000,0,159,109773,65536

@@ -1,0 +1,5 @@
+session,simulated_outage,outside,initial_pending,final_pending,eligible_waiting,confirm_requests,provider_calls,peak_parallel,elapsed_ms
+WIFI1,false,SV39,92,1,0,193,101,8,3365
+WIFI2,false,SV53,92,1,0,193,101,8,5599
+WIFI3,false,SV66,92,1,0,193,101,8,4736
+WIFI4,true,SV95,100,100,99,300,207,8,7106
